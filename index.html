@@ -2815,6 +2815,107 @@ body.nofx .bar .fl::after{animation:none}
   #grain,#scan::after{animation:none}
   .led,.sk.ready,#nr.ready .bar,#tzh{animation:none}
 }
+
+/* ════════════ 清晰度迭代：主選單 IA／卡片密度／窄屏 HUD ════════════ */
+/* 主選單：主 CTA 視覺優先，次要入口收斂為圖示列 */
+#tmenu>.btn.pr{
+  justify-content:center;
+  min-height:54px;
+  font-size:1.12rem;
+  letter-spacing:.08em;
+  box-shadow:0 6px 26px rgba(255,61,142,.28),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.t-sub{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+}
+#tmenu .t-sub .btn{
+  flex-direction:column;
+  justify-content:center;
+  gap:7px;
+  padding:11px 6px 10px;
+  font-size:.72rem;
+  letter-spacing:.04em;
+  text-align:center;
+  white-space:normal;
+  line-height:1.25;
+}
+#tmenu .t-sub .btn svg{width:20px;height:20px;flex:none}
+#tmenu .t-sub .btn .en{display:none}
+#tstats{width:100%}
+/* 選擇卡：長說明預設截斷，完整內容在選取後詳情區顯示 */
+.mode p{
+  display:-webkit-box;
+  -webkit-line-clamp:4;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+.strain .tr2{
+  display:-webkit-box;
+  -webkit-line-clamp:3;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+@media(max-width:700px){
+  .mode p{-webkit-line-clamp:3}
+  .strain .tr2{-webkit-line-clamp:2}
+}
+@media(max-width:560px){
+  #tw{padding-top:calc(56px + env(safe-area-inset-top));padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+  #emb{width:74px;height:74px}
+  #ttag{margin-top:10px;font-size:.8rem;line-height:1.7}
+  #tmenu{margin-top:16px;width:min(360px,92vw)}
+  #tstats{
+    flex-wrap:nowrap;
+    justify-content:flex-start;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+    margin-top:14px;
+  }
+  #tstats::-webkit-scrollbar{display:none}
+  #tstats .ts{flex:1 0 auto;min-width:64px;padding:2px 10px}
+  #tfoot{margin-top:12px;line-height:1.7}
+  /* 選擇類畫面：窄屏改單欄、降低單卡資訊密度 */
+  .cards{flex-direction:column;align-items:stretch}
+  .strain,.mode,.rcard{
+    width:100%;
+    max-width:400px;
+    min-width:0;
+    margin:0 auto;
+  }
+  .strain .tr2{min-height:0}
+  .mode p{min-height:0}
+  /* 非觸控窄屏（含桌面縮窗）：養分面板移到技能列上方避免重疊 */
+  body:not(.touch) #hbl{bottom:74px;width:158px}
+}
+@media(max-width:420px){
+  #htl,#htr{width:44vw;padding:8px 10px}
+  #htl .hl,#htr .hl{font-size:.66rem;gap:6px}
+  #htr .sb{margin-top:5px}
+  .bar{height:9px}
+  #obj{top:calc(150px + env(safe-area-inset-top));max-width:92vw;padding:7px 12px}
+  #ojs{font-size:.64rem}
+  #hbl{width:44vw;max-width:172px}
+  #mmw{top:228px}
+  body.touch #hbl{top:228px}
+  #combo{top:218px}
+  #bb2{top:246px}
+}
+@media(max-width:560px){
+  body.touch #toasts{bottom:calc(248px + env(safe-area-inset-bottom));max-width:94vw}
+}
+/* 鎖定卡：內容降權避免與解鎖提示重疊混雜 */
+.strain.lk .tr2,.strain.lk .mt,.strain.lk .st{opacity:.25}
+.strain.lk .lock{
+  background:radial-gradient(ellipse at center,rgba(4,12,18,.82) 0%,rgba(4,12,18,.55) 70%,transparent 100%);
+}
+/* HUD 貼齊安全區 */
+#htl{left:max(13px,env(safe-area-inset-left))}
+#htr{right:max(13px,env(safe-area-inset-right))}
+#hbl{left:max(13px,env(safe-area-inset-left));bottom:max(15px,env(safe-area-inset-bottom))}
+#mmw{right:max(13px,env(safe-area-inset-right))}
 </style>
 </head>
 <body data-state="title">
@@ -3028,6 +3129,7 @@ body.nofx .bar .fl::after{animation:none}
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
         開始入侵<span class="en">DEPLOY</span>
       </button>
+      <div class="t-sub">
       <button class="btn" id="modes">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>
@@ -3050,6 +3152,7 @@ body.nofx .bar .fl::after{animation:none}
         </svg>
         入侵圖鑑<span class="en">CODEX</span>
       </button>
+      </div>
     </div>
     <div id="tstats" class="pn">
       <div class="ts"><div class="tv" id="tsr">0</div><div class="tl2">入侵次數</div></div>
@@ -6209,6 +6312,18 @@ function pop(id){
 function ftext(x,y,s,c){
   const r=G.r;
   if(!r||r.parts.length>520) return;
+  // 近距離同文浮字合併（刷新並上移），避免滿版重複數字
+  for(const q of r.parts){
+    if(q.k==='text'&&q.s===s&&q.t<.14&&Math.abs(q.x-x)<40&&Math.abs(q.y-y)<26){
+      q.t=0;q.y-=5;return;
+    }
+  }
+  // 浮字總量限流：超過上限時移除最舊的一則文字
+  let tn=0,first=-1;
+  for(let i=0;i<r.parts.length;i++){
+    if(r.parts[i].k==='text'){tn++;if(first<0)first=i;}
+  }
+  if(tn>=24&&first>=0) r.parts.splice(first,1);
   r.parts.push({
     k:'text',
     x,
@@ -6216,7 +6331,7 @@ function ftext(x,y,s,c){
     vx:0,
     vy:-42,
     t:0,
-    life:.95,
+    life:.85,
     s,
     c
   });
@@ -6813,7 +6928,9 @@ function results(won,why){
   const r=G.r;
   if(!r) return;
   clearTimeout(G.bbT);
-  ['bb2','bw','purge','combo'].forEach(id=>$(id).classList.remove('show'));
+  ['bb2','bw','banner','purge','combo'].forEach(id=>{const e=$(id);if(e)e.classList.remove('show');});
+  const tbox=$('toasts');
+  if(tbox) tbox.innerHTML='';
   const {s,g,parts}=grade(r,won);
   const avg=r.expN?r.expSum/r.expN:0;
     const inf=r.infTotal?Math.round(r.infDone/r.infTotal*100):0;
@@ -9048,6 +9165,11 @@ function render(dt){
   const o=ORG[Math.min(5,r.oi)];
   const room=r.room;
   const p=r.p;
+  // 器官簡報/換房過渡期間尚未生成房間，只畫背景，避免空值報錯
+  if(!room||!p){
+    ambient(dt);
+    return;
+  }
   ctx.setTransform(DPR,0,0,DPR,0,0);
   const g=ctx.createRadialGradient(VW/2,VH/2,80,VW/2,VH/2,Math.max(VW,VH)*.75);
   g.addColorStop(0,o.bg);
@@ -9072,11 +9194,11 @@ function render(dt){
   ctx.translate(VW/2,VH/2);
   ctx.scale(G.cam.z,G.cam.z);
   ctx.translate(-G.cam.x+shx,-G.cam.y+shy);
-  ctx.strokeStyle=hA(o.ac,.5);
+  ctx.strokeStyle=hA(o.ac,.34);
   ctx.lineWidth=3;
   rr(8,8,room.w-16,room.h-16,26);
   ctx.stroke();
-  ctx.strokeStyle=hA(o.ac,.15);
+  ctx.strokeStyle=hA(o.ac,.1);
   ctx.lineWidth=10;
   rr(4,4,room.w-8,room.h-8,30);
   ctx.stroke();
@@ -9142,7 +9264,16 @@ function render(dt){
   }
   const la=p.lurk?.45:1;
   for(const t of p.trail) virus(t.x,t.y,p.r,G.t,'#ff3d8e',t.t/.35*.35);
-  glow(p.x,p.y,52,'#ff3d8e',.6*la);
+  // 穩定定位光暈：特效全開時用柔光，關閉時仍保留最小對比輪廓
+  if(fxOn()){
+    const hg=ctx.createRadialGradient(p.x,p.y,p.r*.4,p.x,p.y,p.r*3.6);
+    hg.addColorStop(0,`rgba(255,61,142,${.30*la})`);
+    hg.addColorStop(1,'rgba(255,61,142,0)');
+    ctx.fillStyle=hg;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r*3.6,0,TAU);
+    ctx.fill();
+  }
   if(r.camoT>0){
     ctx.strokeStyle=hA('#3fe3ff',.6);
     ctx.setLineDash([3,5]);
@@ -9152,6 +9283,25 @@ function render(dt){
     ctx.setLineDash([]);
   }
   virus(p.x,p.y,p.r,p.orb*.6,'#ff3d8e',p.flash>0?1:la,p.lurk);
+  // 本體識別環：深色外描邊保證在任何底色上都有對比，內環依狀態變色
+  const locPulse=1+Math.sin(G.t*3.2)*.05;
+  const locR=p.r+6;
+  ctx.lineWidth=5;
+  ctx.strokeStyle='rgba(2,8,14,.78)';
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,locR*locPulse,0,TAU);
+  ctx.stroke();
+  const locCol=p.ifr>0?'#7ad9ff':(p.lurk?'rgba(150,214,235,.5)':'rgba(238,250,255,.92)');
+  ctx.lineWidth=p.ifr>0?2.4:1.8;
+  ctx.strokeStyle=locCol;
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,locR*locPulse,0,TAU);
+  ctx.stroke();
+  // 高亮核心
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,p.r*.17,0,TAU);
+  ctx.fillStyle='#ffffff';
+  ctx.fill();
   if(p.flash>0){
     ctx.globalAlpha=p.flash*4;
     ctx.beginPath();
@@ -9159,6 +9309,15 @@ function render(dt){
     ctx.fillStyle='#fff';
     ctx.fill();
     ctx.globalAlpha=1;
+  }
+  if(p.ifr>0){
+    ctx.strokeStyle=hA('#7ad9ff',.55+.3*Math.sin(G.t*10));
+    ctx.setLineDash([7,6]);
+    ctx.lineWidth=1.8;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r+11,0,TAU);
+    ctx.stroke();
+    ctx.setLineDash([]);
   }
   if(p.marked>0){
     ctx.strokeStyle=hA('#ffd23d',.85);
@@ -9245,12 +9404,38 @@ function render(dt){
   ctx.restore();
   reticle();
   exitArrow(r);
+  playerEdge(r);
   minimap(r,o);
+}
+function playerEdge(r){
+  const p=r.p;
+  if(!p||p.hp<=0) return;
+  const z=G.cam.z;
+  const sx=VW/2+(p.x-G.cam.x)*z;
+  const sy=VH/2+(p.y-G.cam.y)*z;
+  const m=56,top=104,bot=104;
+  if(sx>m&&sx<VW-m&&sy>top&&sy<VH-bot) return;
+  const cx=Math.max(m,Math.min(VW-m,sx));
+  const cy=Math.max(top,Math.min(VH-bot,sy));
+  const ang=Math.atan2(sy-cy,sx-cx);
+  const pulse=1+Math.sin(G.t*5)*.12;
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.rotate(ang);
+  ctx.scale(pulse,pulse);
+  ctx.beginPath();
+  ctx.moveTo(13,0);ctx.lineTo(-7,-9);ctx.lineTo(-3,0);ctx.lineTo(-7,9);
+  ctx.closePath();
+  ctx.fillStyle='rgba(2,8,14,.8)';
+  ctx.strokeStyle='rgba(255,122,182,.95)';
+  ctx.lineWidth=3;
+  ctx.fill();ctx.stroke();
+  ctx.restore();
 }
 function deco(o,room,r){
   ctx.lineWidth=1;
   if(o.id==='mucosa'){
-    ctx.strokeStyle=hA('#2ee6c8',.14);
+    ctx.strokeStyle=hA('#2ee6c8',.09);
     for(let i=0;i<10;i++){
       const x=(i*137+40)%room.w;
       const y=(i*211+60)%room.h;
@@ -9261,12 +9446,12 @@ function deco(o,room,r){
     }
   }
   if(o.id==='vessel'){
-    ctx.strokeStyle=hA('#ff5a6e',.2);
+    ctx.strokeStyle=hA('#ff5a6e',.13);
     ctx.lineWidth=2;
     for(let i=0;i<24;i++){
       const y=(i*83+30)%room.h;
       const x=((G.t*120+i*173)%(room.w+200))-100;
-      ctx.globalAlpha=.12+.1*Math.sin(i);
+      ctx.globalAlpha=.08+.07*Math.sin(i);
       ctx.beginPath();
       ctx.moveTo(x,y);
       ctx.lineTo(x+60,y);
@@ -9276,7 +9461,7 @@ function deco(o,room,r){
     for(let i=0;i<8;i++){
       const x=(i*263+G.t*40)%room.w;
       const y=(i*157+80)%room.h;
-      ctx.fillStyle=hA('#c92e4a',.12);
+      ctx.fillStyle=hA('#c92e4a',.08);
       ctx.beginPath();
       ctx.arc(x,y,22,0,TAU);
       ctx.fill();
@@ -9287,7 +9472,7 @@ function deco(o,room,r){
     }
   }
   if(o.id==='lung'){
-    ctx.strokeStyle=hA('#3d8bff',.1);
+    ctx.strokeStyle=hA('#3d8bff',.07);
     ctx.lineWidth=2;
     for(let i=0;i<8;i++){
       const x=(i*211+100)%room.w;
@@ -9298,7 +9483,7 @@ function deco(o,room,r){
     }
   }
   if(o.id==='liver'){
-    ctx.strokeStyle=hA('#ffc23d',.09);
+    ctx.strokeStyle=hA('#ffc23d',.06);
     ctx.lineWidth=3;
     for(let i=0;i<7;i++){
       const x=(i*191)%room.w;
@@ -9315,7 +9500,7 @@ function deco(o,room,r){
       const y=(i*179+100)%room.h;
       for(let j=0;j<5;j++){
         const a=j/5*TAU+i;
-        ctx.fillStyle=hA('#a05dff',.1);
+        ctx.fillStyle=hA('#a05dff',.07);
         ctx.beginPath();
         ctx.arc(x+Math.cos(a)*26,y+Math.sin(a)*26,10,0,TAU);
         ctx.fill();
@@ -9323,7 +9508,7 @@ function deco(o,room,r){
     }
   }
   if(o.id==='neural'&&r.net){
-    ctx.strokeStyle=hA('#8b5dff',.14);
+    ctx.strokeStyle=hA('#8b5dff',.1);
     ctx.lineWidth=1.2;
     for(const [ai,bi,ph] of r.edges){
       const a=r.net[ai];
@@ -9336,7 +9521,7 @@ function deco(o,room,r){
       glow(lp(a.x,b.x,t),lp(a.y,b.y,t),10,'#a05dff',.5);
     }
     for(const n of r.net){
-      ctx.fillStyle=hA('#c9a0ff',.3);
+      ctx.fillStyle=hA('#c9a0ff',.22);
       ctx.beginPath();
       ctx.arc(n.x,n.y,4,0,TAU);
       ctx.fill();
@@ -9516,13 +9701,13 @@ function cell(c){
   const ct=CT[c.type];
   const gn=GRN();
   let mem=ct.c;
-  let fill=hA(ct.c,.14);
-  let nuc=hA(ct.c,.5);
+  let fill=hA(ct.c,.08);
+  let nuc=hA(ct.c,.32);
   if(c.inf&&!c.burnt){
     mem=gn;
-    fill=hA(gn,.16);
-    nuc=hA(gn,.6);
-    glow(c.x,c.y,c.r*2.1,gn,.35+.12*Math.sin(G.t*2+c.seed));
+    fill=hA(gn,.13);
+    nuc=hA(gn,.5);
+    glow(c.x,c.y,c.r*2.1,gn,.24+.09*Math.sin(G.t*2+c.seed));
   }
   if(c.burnt){
     mem='#3a4a52';
@@ -9553,8 +9738,8 @@ function cell(c){
   blob(c.x,c.y,c.r,9,G.t*.8,c.wob,.07);
   ctx.fillStyle=fill;
   ctx.fill();
-  ctx.strokeStyle=hA(mem,.75);
-  ctx.lineWidth=1.8;
+  ctx.strokeStyle=hA(mem,(c.inf&&!c.burnt)?0.7:0.5);
+  ctx.lineWidth=1.6;
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(c.x+c.r*.18,c.y-c.r*.12,c.r*.34,0,TAU);
@@ -10067,7 +10252,7 @@ function st(id,v){
 }
 function sw(id,v){
   const k=id+'w';
-  const x=Math.round(v*10)/10;
+  const x=cl(Math.round(v*10)/10,0,100);
   if(HC[k]!==x){
     HC[k]=x;
     $(id).style.width=x+'%';
@@ -10203,17 +10388,19 @@ function syncHUD(force){
     e.classList.toggle('on',!!on);
     e.classList.toggle('ready',!!rdy);
   });
-  st('ojt',room.objT);
-  let sub=room.objS;
-  if(r.limit) sub=`剩餘 ${fT(r.limit-r.time)} · `+sub;
-  st('ojs',sub);
-  let op=0;
-  if(room.type==='normal'&&room.need>0) op=r.cells.filter(c=>c.inf).length/room.need;
-  else if(room.type==='resource'&&room.rareNeed>0) op=room.rareDone/room.rareNeed;
-  else if(room.type==='battle'&&room.waves.length>0) op=r.waveIdx/room.waves.length;
-  else if(room.type==='boss'&&r.boss&&r.boss.max>0) op=1-r.boss.hp/r.boss.max;
-  else op=room.cleared?1:0;
-  sw('ojf',cl(op*100,0,100));
+  if(room){
+    st('ojt',room.objT);
+    let sub=room.objS;
+    if(r.limit) sub=`剩餘 ${fT(r.limit-r.time)} · `+sub;
+    st('ojs',sub);
+    let op=0;
+    if(room.type==='normal'&&room.need>0) op=r.cells.filter(c=>c.inf).length/room.need;
+    else if(room.type==='resource'&&room.rareNeed>0) op=room.rareDone/room.rareNeed;
+    else if(room.type==='battle'&&room.waves.length>0) op=r.waveIdx/room.waves.length;
+    else if(room.type==='boss'&&r.boss&&r.boss.max>0) op=1-r.boss.hp/r.boss.max;
+    else op=room.cleared?1:0;
+    sw('ojf',cl(op*100,0,100));
+  }
   const cb=$('combo');
   const ck=r.combo>=2?r.combo:0;
   if(HC.combo!==ck){
