@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta
   name="viewport"
-    content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+    content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta
   name="description"
   content="入侵者 INTRUDER — 顯微鏡下的 2D 動作策略 Roguelite。感染、突變、潛伏，成為無法被清除的入侵者。">
@@ -54,6 +54,11 @@ body.cb{
   --or:#ff9d2e;
   --rd:#ff6a3d;
   --mg:#ff4fd8;
+  --pk:#7ad9ff;
+  --am:#ffd76a;
+  --go:#ffd76a;
+  --vi:#c9a0ff;
+  --organ:#3da5ff;
 }
 body.hc{
   --p:rgba(3,14,20,.98);
@@ -260,6 +265,8 @@ canvas#game{
   letter-spacing:.12em;
   padding:13px 24px;
   font-size:.94rem;
+  min-height:46px;
+  cursor:pointer;
   background:linear-gradient(120deg,rgba(25,184,166,.16),rgba(61,139,255,.14));
   border:1px solid var(--ln2);
   clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
@@ -390,7 +397,8 @@ canvas#game{
   display:inline-flex;
   align-items:center;
   gap:6px;
-  padding:7px 11px;
+  padding:8px 12px;
+  min-height:38px;
   font-family:var(--dp);
   font-size:.71rem;
   letter-spacing:.13em;
@@ -399,11 +407,15 @@ canvas#game{
   background:rgba(6,24,34,.78);
   clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
   transition:.2s;
+  cursor:pointer;
 }
 .ib:hover{
   color:var(--ink);
   border-color:var(--cy);
   box-shadow:0 0 14px rgba(63,227,255,.25);
+}
+.ib:active{
+  transform:scale(.96);
 }
 .ib svg{
   width:15px;
@@ -497,10 +509,10 @@ canvas#game{
   background:rgba(234,247,255,.4);
 }
 #ifl{
-  background:linear-gradient(90deg,#ff3d8e,#ff7ad9);
+  background:linear-gradient(90deg,var(--mg),var(--pk));
 }
 #htl.low #ifl{
-  background:linear-gradient(90deg,#ff4545,#ff8a3d);
+  background:linear-gradient(90deg,var(--rd),var(--or));
   animation:ba .6s infinite;
 }
 @keyframes ba{
@@ -748,7 +760,7 @@ canvas#game{
   font-size:.81rem;
 }
 #bfl{
-  background:linear-gradient(90deg,#ff4545,#ff8a3d);
+  background:linear-gradient(90deg,var(--rd),var(--or));
 }
 #bph{
   display:flex;
@@ -789,6 +801,7 @@ canvas#game{
   color:var(--rd);
   font-family:var(--dp);
 }
+#purge .t1 svg,#bw svg{width:1em;height:1em;vertical-align:-.18em;margin-right:.3em}
 #pt{
   font-family:var(--dp);
   font-size:1.42rem;
@@ -910,12 +923,14 @@ canvas#game{
   align-items:center;
   justify-content:center;
   opacity:0;
+  visibility:hidden;
   pointer-events:none;
-  transition:opacity .32s;
+  transition:opacity .32s,visibility .32s;
   background:radial-gradient(ellipse at 50% 40%,rgba(4,16,24,.5),rgba(2,8,14,.9));
 }
 .scr.on{
   opacity:1;
+  visibility:visible;
   pointer-events:auto;
 }
 .scr .in{
@@ -934,13 +949,16 @@ canvas#game{
   background:rgba(2,8,14,.74);
   backdrop-filter:blur(4px);
   opacity:0;
+  visibility:hidden;
   pointer-events:none;
-  transition:opacity .24s;
+  transition:opacity .24s,visibility .24s;
 }
 .ov.on{
   opacity:1;
+  visibility:visible;
   pointer-events:auto;
 }
+body.nofx .ov{backdrop-filter:none}
 .ov .ob{
   max-height:92vh;
   overflow-y:auto;
@@ -1524,6 +1542,7 @@ canvas#game{
 }
 .tab{
   padding:8px 17px;
+  min-height:38px;
   font-family:var(--dp);
   font-size:.76rem;
   letter-spacing:.14em;
@@ -1532,10 +1551,14 @@ canvas#game{
   background:rgba(6,24,34,.6);
   clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
   transition:.2s;
+  cursor:pointer;
 }
 .tab:hover{
   color:var(--ink);
   border-color:var(--cy);
+}
+.tab:active{
+  transform:scale(.96);
 }
 .tab.on{
   color:#04141e;
@@ -2020,6 +2043,7 @@ canvas#game{
   align-items:center;
   justify-content:space-between;
   gap:13px;
+  flex-wrap:wrap;
   padding:9px 0;
   border-bottom:1px solid rgba(63,227,255,.08);
   font-size:.79rem;
@@ -2035,7 +2059,7 @@ canvas#game{
 input[type=range]{
   -webkit-appearance:none;
   appearance:none;
-  width:146px;
+  width:min(146px,42vw);
   height:5px;
   background:linear-gradient(90deg,var(--te),var(--bl));
   border-radius:3px;
@@ -2094,9 +2118,10 @@ select{
   background:rgba(3,14,20,.95);
   color:var(--ink);
   border:1px solid var(--ln2);
-  padding:6px 10px;
+  padding:7px 10px;
   font-family:var(--bd);
   font-size:.75rem;
+  max-width:100%;
 }
 #pbtns{
   display:flex;
@@ -2583,6 +2608,7 @@ select{
 .toast b{
   color:var(--cy);
 }
+.toast svg,.ac svg,.synrow svg,.bsh svg{width:1em;height:1em;vertical-align:-.15em;margin-right:.25em}
 .toast.gold{
   border-color:rgba(255,215,106,.6);
 }
@@ -2695,7 +2721,7 @@ body.touch #touch.show{
   #obj{min-width:190px;max-width:46vw;top:56px}
   #bb2{top:104px;width:72vw}
   #purge{top:150px}
-  #combo{top:104px}
+  #combo{top:76px}
   #tut{display:none!important}
   #hbl{width:168px;bottom:12px;left:9px}
   #mmw{bottom:auto;top:164px;right:9px;padding:6px}
@@ -2711,12 +2737,19 @@ body.touch #touch.show{
   #obj{top:112px;max-width:70vw}
   #bb2{top:158px}
   #purge{top:206px}
-  #combo{top:158px}
+  #combo{top:128px}
   #mmw{top:196px}
   body.touch #hbl{top:196px}
   #res{padding:20px 15px}
   .ov .ob{padding:19px 15px}
 }
+@media(max-width:420px){
+  #htl{width:44vw}
+  #htr{width:44vw}
+  #obj{max-width:82vw}
+  #bb2{width:86vw}
+}
+.in,.ob,.rs,.ac,.synrow,.me2,.set,.gl,.tg2{user-select:text}
 
 /* ════════════ v0.2 UI 強化 ════════════ */
 html,body{height:100%;height:100dvh}
@@ -2728,6 +2761,10 @@ canvas#game{height:100dvh}
 .btn.gh:hover{border-color:var(--cy);box-shadow:0 0 14px rgba(63,227,255,.2)}
 .strain,.mode,.rcard,.mcard{transition:transform .18s cubic-bezier(.2,1.2,.4,1),box-shadow .22s,border-color .22s}
 .strain.sel,.mode.sel{outline:1px solid rgba(255,122,217,.35);outline-offset:3px}
+.strain,.mode,.rcard,.mcard,.tn,.sk,.sw{cursor:pointer}
+.strain:active,.mode:active,.rcard:active,.mcard:active,.tn:active{transform:translateY(-2px) scale(.98)}
+.sk:active{transform:scale(.94)}
+.strain:focus-visible,.mode:focus-visible,.rcard:focus-visible,.mcard:focus-visible,.tn:focus-visible,.sk:focus-visible,.ib:focus-visible,.tab:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 .rcard:hover svg{filter:drop-shadow(0 0 8px rgba(63,227,255,.6))}
 .mcard:hover .mi svg{filter:drop-shadow(0 0 10px currentColor)}
 .bar{height:14px}
@@ -2782,7 +2819,7 @@ body.nofx .bar .fl::after{animation:none}
 </head>
 <body data-state="title">
 
-<canvas id="game"></canvas>
+<canvas id="game" role="img" aria-label="入侵者遊戲畫面"></canvas>
 <div class="fx" id="vig"></div>
 <div class="fx" id="grain"></div>
 <div class="fx" id="scan"></div>
@@ -2903,7 +2940,7 @@ body.nofx .bar .fl::after{animation:none}
   </div>
 
   <div class="hb pn" id="purge">
-    <div class="t1">⚠ 全面清除倒數 PURGE</div>
+    <div class="t1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>全面清除倒數 PURGE</div>
     <div id="pt">15.0</div>
   </div>
 
@@ -2943,7 +2980,7 @@ body.nofx .bar .fl::after{animation:none}
   <div id="skills"></div>
 
   <div class="hb pn" id="mmw">
-    <canvas id="mm" width="156" height="104"></canvas>
+    <canvas id="mm" width="156" height="104" aria-hidden="true"></canvas>
     <div id="mml">
       <span class="tg">SCOPE ×400</span>
       <span class="led"></span>
@@ -3046,7 +3083,7 @@ body.nofx .bar .fl::after{animation:none}
     <div class="cards" id="scards"></div>
     <div id="opick">
       <span>演習器官</span>
-      <select id="osel"></select>
+      <select id="osel" aria-label="演習器官"></select>
     </div>
     <div id="sdesc"></div>
     <div class="foot">
@@ -3139,11 +3176,11 @@ body.nofx .bar .fl::after{animation:none}
     <div id="psum"></div>
     <div class="set">
       <span class="sl">主音量<small>環境音 · 音效 · 警報</small></span>
-      <input type="range" id="sv" min="0" max="100" value="80">
+      <input type="range" id="sv" min="0" max="100" value="80" aria-label="主音量">
     </div>
     <div class="set">
       <span class="sl">難度<small>影響敵人強度與片段報酬</small></span>
-      <select id="sd">
+      <select id="sd" aria-label="難度">
         <option value="easy">輕鬆</option>
         <option value="normal">標準</option>
         <option value="hard">嚴酷</option>
@@ -3155,7 +3192,7 @@ body.nofx .bar .fl::after{animation:none}
       <span class="sl">色盲輔助<small>感染源改以藍色顯示</small></span>
       <div class="sw" id="sc" tabindex="0" role="switch"></div>
     </div>
-        <div class="set"><span class="sl">高對比模式</span><div class="sw" id="shc" tabindex="0" role="switch"></div></div>
+    <div class="set"><span class="sl">高對比模式</span><div class="sw" id="shc" tabindex="0" role="switch"></div></div>
     <div class="set">
       <span class="sl">華麗特效<small>關閉可提升低階裝置效能</small></span>
       <div class="sw" id="sfq" tabindex="0" role="switch"></div>
@@ -3166,9 +3203,9 @@ body.nofx .bar .fl::after{animation:none}
     </div>
     <div class="set">
       <span class="sl">字體大小</span>
-      <select id="sf">
+      <select id="sf" aria-label="字體大小">
         <option value="16">標準</option>
-                <option value="18">大</option>
+        <option value="18">大</option>
         <option value="20">特大</option>
       </select>
     </div>
@@ -3244,7 +3281,7 @@ body.nofx .bar .fl::after{animation:none}
 </div>
 
 <div class="pn" id="banner">
-  <div id="bw">⚠ WARNING · 首領接近 ⚠</div>
+  <div id="bw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>WARNING · 首領接近</div>
   <div id="bn">首領</div>
   <div id="bs2"></div>
 </div>
@@ -3276,6 +3313,7 @@ body.nofx .bar .fl::after{animation:none}
 
 /* ---------- 工具 ---------- */
 const $ = i => document.getElementById(i);
+const act=(el,fn)=>{ el.tabIndex=0; el.addEventListener('keydown',e=>{ if(e.code==='Enter'||e.code==='Space'){ e.preventDefault(); fn(); } }); };
 const cl = (v,a,b) => v<a?a:v>b?b:v;
 const lp = (a,b,t) => a+(b-a)*t;
 const TAU = Math.PI*2;
@@ -3300,6 +3338,11 @@ const fT = s => {
   s=Math.max(0,Math.floor(s));
   return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 };
+const localDay = d => {
+  d=d||new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+};
+const fName=(arr,id,fb)=>{const x=arr.find(v=>v.id===id);return x?x.n:fb;};
 const hA = (h,a) => {
   const n=parseInt(h.slice(1),16);
   return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;
@@ -3356,6 +3399,11 @@ const SV = {
       this.d.tree=Object.assign({core_virus:1},this.d.tree);
       this.d.set=Object.assign(this.def().set,this.d.set);
       this.d.st=Object.assign(this.def().st,this.d.st);
+      const sv=this.d.set;
+      sv.vol=cl(+sv.vol||80,0,100);
+      sv.font=cl(+sv.font||16,14,22);
+      if(!['easy','normal','hard'].includes(sv.diff)) sv.diff='normal';
+      for(const bk of ['muted','shake','hints','cb','hc','dd','fx']) sv[bk]=!!sv[bk];
     }catch(e){
       this.d=this.def();
     }
@@ -4188,7 +4236,7 @@ const TREE = [
       { id:'rep_life', n:'子代壽命', max:2, b:3,
         d:'子代存在時間 <b>+15%/級</b>。' },
       { id:'pool_burst', n:'子代爆發池', max:1, b:10, key:1,
-        d:'解鎖「<b>子代爆發</b>」「<b>全面複製</b>」「<b>突觸：子代風暴</b>」。' }
+        d:'解鎖「<b>子代爆發</b>」「<b>全面複製</b>」「<b>突觸：子代風暴</b>」「<b>護衛子代</b>」。' }
     ]
   },
   {
@@ -4211,7 +4259,7 @@ const TREE = [
       { id:'st_lurkvis', n:'潛伏視野', max:2, b:3,
         d:'潛伏時免疫視野額外 <b>-10%/級</b>。' },
       { id:'pool_invis', n:'隱形突變池', max:1, b:10, key:1,
-        d:'解鎖傳說突變「<b>隱形突變</b>」。' }
+        d:'解鎖傳說突變「<b>隱形突變</b>」「<b>潛伏爆發</b>」。' }
     ]
   },
   {
@@ -4694,7 +4742,7 @@ const ACHS = [
   { id:'first_boss', n:'首次突破', d:'擊敗第一個首領' },
   { id:'first_win', n:'宿主佔領', d:'完成一次通關' },
   { id:'symb', n:'潛伏共生', d:'以平均暴露度 <30 通關' },
-  { id:'total', n:'全面感染', d:'感染度 100% 通關' },
+  { id:'total', n:'全面感染', d:'感染度 99% 以上通關' },
   { id:'gradeS', n:'完美入侵', d:'獲得 S 級評價' },
   { id:'combo10', n:'裂解連鎖', d:'達成 10 連鎖擊殺' },
   { id:'collect', n:'構築大師', d:'單局持有 10 個突變' },
@@ -4788,7 +4836,7 @@ const LORE = [
   {
     n:'微觀入侵',
     en:'THE MICROSCOPIC FRONT',
-    p:'在顯微鏡的視野裡，人體不是軀體，而是一片連綿的星域。黏膜是海岸，血管是奔流的河，肺泡是空腔星球，肝竇是毒霧迷宮，淋巴結是戒備森嚴的堡壘，神經網路則像懸在黑暗中的星座。你不是征服者，你只是一枚剛抵達的病毒——渺小、脆弱，卻帶著复制的執念。',
+    p:'在顯微鏡的視野裡，人體不是軀體，而是一片連綿的星域。黏膜是海岸，血管是奔流的河，肺泡是空腔星球，肝竇是毒霧迷宮，淋巴結是戒備森嚴的堡壘，神經網路則像懸在黑暗中的星座。你不是征服者，你只是一枚剛抵達的病毒——渺小、脆弱，卻帶著複製的執念。',
     q:'設計支柱 3.1：場景由細胞、血管、黏膜與免疫細胞構成。'
   },
   {
@@ -4818,7 +4866,7 @@ const LORE = [
   {
     n:'器官屏障',
     en:'ORGAN BARRIERS',
-    p:'每個器官的盡頭都有一道屏障：黏膜屏障、血管壁、肺泡屏障、肝屏障、淋巴閘門，以及最後的血腦屏障。突破它們需要累積感染度，或直接擊敗守衛。屏障既是關卡節點，也是敘事上的门槛——每穿過一道，你就更深地嵌入宿主。',
+    p:'每個器官的盡頭都有一道屏障：黏膜屏障、血管壁、肺泡屏障、肝屏障、淋巴閘門，以及最後的血腦屏障。突破它們需要累積感染度，或直接擊敗守衛。屏障既是關卡節點，也是敘事上的門檻——每穿過一道，你就更深地嵌入宿主。',
     q:'核心機制 6.8：需累積感染度或擊敗首領才能突破。'
   },
   {
@@ -4890,7 +4938,7 @@ const AU = {
       const d=b.getChannelData(0);
       for(let i=0;i<n;i++) d[i]=Math.random()*2-1;
       this.nb=b;
-    }catch(e){}
+    }catch(e){ this.ctx=null; this.mg=null; }
   },
   resume(){
     if(this.ctx&&this.ctx.state==='suspended') this.ctx.resume();
@@ -4904,7 +4952,7 @@ const AU = {
     }
   },
   o(t,f0,f1,d,v,w=0){
-    if(!this.ctx||this.muted) return;
+    if(!this.ctx||!this.mg||this.muted) return;
     const t0=this.ctx.currentTime+w;
     const o=this.ctx.createOscillator();
     const g=this.ctx.createGain();
@@ -4920,7 +4968,7 @@ const AU = {
     o.stop(t0+d+.05);
   },
   n(d,f,v,w=0,t='lowpass'){
-    if(!this.ctx||this.muted) return;
+    if(!this.ctx||!this.mg||this.muted) return;
     const t0=this.ctx.currentTime+w;
     const s=this.ctx.createBufferSource();
     s.buffer=this.nb;
@@ -5098,6 +5146,7 @@ const AU = {
       bo.frequency.value=base*2;
       const bg=this.ctx.createGain();
       bg.gain.value=0;
+      bg.gain.linearRampToValueAtTime(.035,t+2);
       const bl=this.ctx.createOscillator();
       const blg=this.ctx.createGain();
       bl.type='square';
@@ -5224,7 +5273,7 @@ const IN = {
         if(e.code==='Digit2') pickMut(1);
         if(e.code==='Digit3') pickMut(2);
       }
-      else if(G.s==='organ') advOrgan();
+      else if(G.s==='organ'&&(e.code==='Enter'||e.code==='Space')) advOrgan();
       else if(G.s==='title'&&e.code==='Enter') openStrain();
     });
     addEventListener('keyup',e=>{
@@ -5440,7 +5489,7 @@ function grant(id){
   SV.save();
   const a=ACHS.find(x=>x.id===id);
   if(G.r) G.r.newAch.push(id);
-  toast(`🏆 <b>${a?a.n:id}</b> · 基因片段 +10`,'gold',4200);
+  toast(`${IC.trophy}<b>${a?a.n:id}</b> · 基因片段 +10`,'gold',4200);
   AU.sfx('legend');
 }
 
@@ -5616,6 +5665,14 @@ function dd(){
 function startRun(sid,mode){
   AU.init();
   AU.resume();
+  G.offer=null;
+  G.afterMut='resume';
+  G.organCb=null;
+  G.refreshed=false;
+  G.arm=null;
+  G.fadeLock=false;
+  clearTimeout(G.organT);
+  clearTimeout(G.bbT);
   IN.k={};
   IN.mi=0;
   IN.tinf=0;
@@ -5628,8 +5685,9 @@ function startRun(sid,mode){
   const stk=$('stick');
   if(stk) stk.style.transform='translate(-50%,-50%)';
   const daily=mode==='daily';
+  const today=new Date();
   const seed=daily
-    ? parseInt(new Date().toISOString().slice(0,10).replace(/-/g,''))
+    ? today.getFullYear()*10000+(today.getMonth()+1)*100+today.getDate()
     : (Date.now()%999983)+1;
   const rng=R32(seed);
   const r={
@@ -5725,10 +5783,13 @@ function startRun(sid,mode){
   r.p.int=r.m.maxInt;
   if(sid==='recomb') r.mut+=3;
   if(sid==='variant'){
-    const mu=pk(rng,MUTS.filter(x=>x.r==='c'));
-    r.muts.push(mu.id);
-    recalc(r);
-    setTimeout(()=>toast(`隨機突變：<b>${mu.n}</b>`,'gold',4200),1300);
+    const vp=MUTS.filter(x=>x.r==='c');
+    if(vp.length){
+      const mu=pk(rng,vp);
+      r.muts.push(mu.id);
+      recalc(r);
+      setTimeout(()=>toast(`隨機突變：<b>${mu.n}</b>`,'gold',4200),1300);
+    }
   }
   for(let i=0;i<r.m.offStart;i++) spawnOff(r,1);
   SV.d.st.runs++;
@@ -5740,7 +5801,7 @@ function startRun(sid,mode){
     setS('game');
   });
   if(mode!=='standard'){
-    setTimeout(()=>toast(`模式：<b>${MODES.find(m=>m.id===mode).n}</b>`,'gold',3600),900);
+    setTimeout(()=>toast(`模式：<b>${fName(MODES,mode,mode)}</b>`,'gold',3600),900);
   }
 }
 
@@ -5795,6 +5856,16 @@ function enterRoom(type){
   p.repC=0;
   p.healC=0;
   p.trail=[];
+  p.cds={rep:0,dash:0,mark:0,heal:0};
+  p.marked=0;
+  p.slow=0;
+  p.stun=0;
+  p.ifr=0;
+  p.dashT=0;
+  p.flash=0;
+  p.fireT=0;
+  p.orb=0;
+  p.lurk=false;
   G.cam.x=p.x;
   G.cam.y=p.y;
   const mg=90;
@@ -5922,6 +5993,8 @@ function enterRoom(type){
   r.spawn=(tid,x,y,el)=>{
     const b=EN[tid]||EN.node;
     const sp=tid==='node'||tid==='core';
+    const alive=r.ens.filter(e=>!e.dead).length;
+    if(alive>=22&&!sp) return null;
     const af=el&&!sp?pk(rng,['swift','shield','split','toxic']):null;
     const e={
       tid,
@@ -6116,21 +6189,27 @@ function hurt(v,env){
 }
 function addMut(v){
   const r=G.r;
+  if(!r) return;
   const b=r.mut;
   r.mut+=v*r.m.mutMul;
   if(Math.floor(r.mut)!==Math.floor(b)) pop('mv');
 }
 function addNrg(v){
-  G.r.nrg=cl(G.r.nrg+v*G.r.m.nrgMul,0,100);
+  const r=G.r;
+  if(!r) return;
+  r.nrg=cl(r.nrg+v*r.m.nrgMul,0,100);
 }
 function pop(id){
   const e=$(id);
+  if(!e) return;
   e.classList.remove('pop');
   void e.offsetWidth;
   e.classList.add('pop');
 }
 function ftext(x,y,s,c){
-  G.r.parts.push({
+  const r=G.r;
+  if(!r||r.parts.length>520) return;
+  r.parts.push({
     k:'text',
     x,
     y,
@@ -6163,7 +6242,9 @@ function burst(x,y,c,n=10,sp=140){
   }
 }
 function ring(x,y,c,mx=90){
-  G.r.parts.push({
+  const r=G.r;
+  if(!r||r.parts.length>520) return;
+  r.parts.push({
     k:'ring',
     x,
     y,
@@ -6334,8 +6415,8 @@ function tryUlt(){
     toast('<b>突觸：子代風暴</b> — 上限暫時 +5','gold');
     ring(p.x,p.y,'#ff7ad9',220);
   } else if(r.f.ultFrenzy){
-    r.frenzyT=10;
     addExp(40);
+    r.frenzyT=10;
     toast('<b>突觸：全面感染</b> — 感染速度 +100% · 10 秒','gold');
     ring(p.x,p.y,'#4dff88',220);
   } else {
@@ -6365,7 +6446,7 @@ function roll(r){
     if(c.length) out.push(c[Math.floor(r.rng()*c.length)]);
     else{
       const g=GEN.filter(x=>!r.muts.includes(x.id)&&!out.includes(x));
-      out.push(g.length?g[0]:GEN[i%3]);
+      if(g.length) out.push(g[0]);
     }
   }
   return out;
@@ -6407,8 +6488,10 @@ function renderMut(){
       `<h3>${m.n}</h3><div class="ra">${rt}</div>`+
       `<div class="ef">${m.e}</div>`+
       (m.c?`<div class="cs">代價：${m.c}</div>`:'')+
-      `<div class="sy ${sy?'show':''}">${sy?'⚡ 協同：'+sy.n+' — '+sy.d:''}</div>`;
-    c.onclick=()=>pickMut(i);
+      `<div class="sy ${sy?'show':''}">${sy?IC.ult+'協同：'+sy.n+' — '+sy.d:''}</div>`;
+    const fn=()=>pickMut(i);
+    c.onclick=fn;
+    act(c,fn);
     c.onmouseenter=()=>AU.sfx('hover');
     box.appendChild(c);
   });
@@ -6437,7 +6520,7 @@ function pickMut(i){
     (s.b===m.id&&r.muts.includes(s.a))
   );
   toast(
-    `突變完成：<b>${m.n}</b>${sy?' · ⚡ 協同「'+sy.n+'」':''}`,
+    `突變完成：<b>${m.n}</b>${sy?' · '+IC.ult+'協同「'+sy.n+'」':''}`,
     m.r==='l'?'gold':'good',
     3600
   );
@@ -6480,7 +6563,7 @@ function offerRoute(){
       `<div class="th">威脅 ●●●●●</div>`+
       `<div class="rw2">突變點 +3 · 基因片段 +3<br>突破${o.bar}</div>`+
       `<div class="tg2">${o.boss.q}</div>`;
-    c.onclick=()=>{
+    const fn=()=>{
       AU.sfx('click');
       fadeTo(()=>{
         r.ri++;
@@ -6488,6 +6571,8 @@ function offerRoute(){
         setS('game');
       });
     };
+    c.onclick=fn;
+    act(c,fn);
     box.appendChild(c);
   } else {
     const W={
@@ -6551,7 +6636,7 @@ function offerRoute(){
         `${IC[f.i]}<h3>${f.n}</h3><div class="re">${f.en}</div>`+
         `<div class="th">威脅 ${f.th}</div><div class="rw2">${f.rw}</div>`+
         (f.tg?`<div class="tg2">${f.tg}</div>`:'');
-      c.onclick=()=>{
+      const fn=()=>{
         AU.sfx('click');
         fadeTo(()=>{
           r.ri++;
@@ -6559,6 +6644,8 @@ function offerRoute(){
           if(ty!=='event') setS('game');
         });
       };
+      c.onclick=fn;
+      act(c,fn);
       c.onmouseenter=()=>AU.sfx('hover');
       box.appendChild(c);
     });
@@ -6569,6 +6656,7 @@ function openEvent(){
   const r=G.r;
   const o=ORG[r.oi];
   const P=EV.filter(e=>!e.o||e.o.includes(o.id));
+  if(!P.length){ r.room.cleared=1; r.room.exit.open=1; setS('game'); return; }
   const ev=pk(r.rng,P);
   $('evn').textContent=ev.n;
   $('evd').textContent=ev.d;
@@ -6618,6 +6706,7 @@ function advOrgan(){
   clearTimeout(G.organT);
   const cb=G.organCb;
   G.organCb=null;
+  IN.k={};
   if(cb) cb();
 }
 function organClear(){
@@ -6673,7 +6762,7 @@ function grade(r,won){
   const t=cl(1-(r.time-target)/900,0,1);
   const i=r.infTotal?r.infDone/r.infTotal:0;
   const h=won?r.p.int/r.m.maxInt:.15;
-  const e=1-(r.expN?r.expSum/r.expN:0)/100;
+  const e=cl(1-(r.expN?r.expSum/r.expN:0)/100,0,1);
   const k=cl(r.kills/55,0,1);
   const m=cl(r.muts.length/8,0,1);
   const parts=[
@@ -6723,6 +6812,8 @@ function win(){
 function results(won,why){
   const r=G.r;
   if(!r) return;
+  clearTimeout(G.bbT);
+  ['bb2','bw','purge','combo'].forEach(id=>$(id).classList.remove('show'));
   const {s,g,parts}=grade(r,won);
   const avg=r.expN?r.expSum/r.expN:0;
     const inf=r.infTotal?Math.round(r.infDone/r.infTotal*100):0;
@@ -6791,7 +6882,7 @@ function results(won,why){
   if(r.cycle) add(`無盡循環 ×${r.cycle}`,r.cycle*5);
   if(g==='S') add('S 級評價',5);
     if(dSec) add(`隱藏快取 ×${dSec}`,dSec*2);
-  add(`成就解鎖 ×${r.newAch.length}`,r.newAch.length*10);
+  // 成就片段已於 grant() 即時發放（每個 +10），結算不再重複計入
   const dmul=(DIFF[SV.d.set.diff]||DIFF.normal).gene;
   tot=Math.round(tot*dmul);
   SV.d.frag+=tot;
@@ -6808,8 +6899,8 @@ function results(won,why){
   B.score=Math.max(B.score||0,s);
   SV.d.st.hist.unshift({
     d:new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(5,16).replace('T',' '),
-    mode:MODES.find(m=>m.id===r.mode).n,
-    strain:STR.find(x=>x.id===r.strain).n,
+    mode:fName(MODES,r.mode,r.mode),
+    strain:fName(STR,r.strain,r.strain),
     g,
     s,
     t:Math.round(r.time),
@@ -6821,7 +6912,7 @@ function results(won,why){
   });
   SV.d.st.hist=SV.d.st.hist.slice(0,12);
   if(r.daily){
-    const day=new Date().toISOString().slice(0,10);
+    const day=localDay();
     if(!SV.d.daily||SV.d.daily.day!==day||s>SV.d.daily.s){
       SV.d.daily={day,s,g};
     }
@@ -6854,7 +6945,7 @@ function results(won,why){
     ['×'+r.maxCombo,'最高連鎖'],
     [r.offSpawned,'子代生成'],
     [r.secretsFound,'隱藏快取'],
-    [MODES.find(m=>m.id===r.mode).n,'模式']
+    [fName(MODES,r.mode,r.mode),'模式']
   ].map(x=>
     `<div class="rs"><div class="rv2">${x[0]}</div><div class="rl">${x[1]}</div></div>`
   ).join('');
@@ -6876,7 +6967,7 @@ function results(won,why){
     `<div class="gl to"><span>基因片段總計（難度 ×${dmul}）</span><span class="gv">+${tot}</span></div>`;
   $('rach').innerHTML=r.newAch.map(id=>{
     const a=ACHS.find(x=>x.id===id);
-    return a?`<span class="ac">🏆 ${a.n}</span>`:'';
+    return a?`<span class="ac">${IC.trophy}${a.n}</span>`:'';
   }).join('');
   $('endless').style.display=won&&!r.cycle&&r.mode==='standard'?'':'none';
   setS('results');
@@ -6905,8 +6996,8 @@ function openPause(from){
     const r=G.r;
     $('seed').textContent='#'+r.seed+(r.daily?' · DAILY':'');
     $('psum').innerHTML=
-      `<b>${STR.find(x=>x.id===r.strain).n}</b> · `+
-      `${MODES.find(m=>m.id===r.mode).n} · ${ORG[r.oi].n} · `+
+      `<b>${fName(STR,r.strain,r.strain)}</b> · `+
+      `${fName(MODES,r.mode,r.mode)} · ${ORG[Math.min(5,r.oi)].n} · `+
       `房間 ${Math.min(r.ri+1,r.steps+1)}/${r.steps+1}<br>`+
       `時間 ${fT(r.time)} · 擊殺 ${r.kills} · 突變 ${r.muts.length} · `+
       `感染 ${r.infDone}/${r.infTotal} · 暴露 ${Math.round(r.exp)} · `+
@@ -6949,7 +7040,7 @@ function openBuild(){
     : '<span class="mc">尚無突變</span>';
   const act=SYN.filter(s=>r.muts.includes(s.a)&&r.muts.includes(s.b));
   $('bsyn').innerHTML=act.length
-    ? act.map(s=>`<div class="synrow">⚡ <b>${s.n}</b> — ${s.d}</div>`).join('')
+    ? act.map(s=>`<div class="synrow">${IC.ult}<b>${s.n}</b> — ${s.d}</div>`).join('')
     : '<div class="synrow" style="color:var(--faint);border-color:rgba(63,227,255,.2)">尚未啟動協同 — 收集互補突變以觸發</div>';
   setS('build');
   AU.sfx('click');
@@ -6962,15 +7053,20 @@ function syncSet(){
     ['ss','shake'],
     ['sh','hints'],
     ['sc','cb'],
-        ['shc','hc'],
+    ['shc','hc'],
     ['sdd','dd'],
     ['sfq','fx']
-  ].forEach(([i,k])=>$(i).classList.toggle('on',s[k]));
+  ].forEach(([i,k])=>{
+    $(i).classList.toggle('on',s[k]);
+    $(i).setAttribute('aria-checked',s[k]?'true':'false');
+  });
   $('sf').value=String(s.font);
   document.body.classList.toggle('cb',s.cb);
     document.body.classList.toggle('hc',s.hc);
   document.body.classList.toggle('nofx',!s.fx);
-  document.documentElement.style.setProperty('--fz',s.font+'px');
+  const fz=cl(+s.font||16,14,22);
+  document.documentElement.style.fontSize=fz+'px';
+  document.documentElement.style.setProperty('--fz',fz+'px');
 }
 function toggleMute(){
   AU.init();
@@ -7007,19 +7103,21 @@ function renderModes(){
     const c=document.createElement('div');
     c.className='mode pn'+(G.mode===m.id?' sel':'');
     let ex='';
-    if(m.id==='daily'&&SV.d.daily&&SV.d.daily.day===new Date().toISOString().slice(0,10)){
+    if(m.id==='daily'&&SV.d.daily&&SV.d.daily.day===localDay()){
       ex=`<div class="tg2" style="margin-top:8px;font-size:.6rem;color:var(--cy)">`+
         `今日最佳 ${SV.d.daily.g} · ${SV.d.daily.s}</div>`;
     }
     c.innerHTML=
       `${IC[m.i]}<h3>${m.n}</h3><div class="me2">${m.en}</div>`+
       `<p>${m.d}</p><div class="rw">${m.rw}</div>${ex}`;
-    c.onclick=()=>{
+    const fn=()=>{
       G.mode=m.id;
       if(m.id==='daily') G.strain='flu';
       AU.sfx('click');
       renderModes();
     };
+    c.onclick=fn;
+    act(c,fn);
     c.onmouseenter=()=>AU.sfx('hover');
     box.appendChild(c);
   });
@@ -7053,7 +7151,7 @@ function renderStrains(){
       ).join('')+
       `</div>`+
       (u?'':`<div class="lock">${IC.lock}<span>${s.l}</span></div>`);
-    c.onclick=()=>{
+    const fn=()=>{
       if(!u){
         toast(s.l,'bad');
         AU.sfx('deny');
@@ -7067,11 +7165,14 @@ function renderStrains(){
       AU.sfx('click');
       renderStrains();
     };
+    c.onclick=fn;
+    act(c,fn);
     box.appendChild(c);
   });
   const s=STR.find(x=>x.id===G.strain);
+  if(!s) return;
   $('sdesc').innerHTML=
-    `已選擇 <b>${s.n}</b> — ${s.t}<br>模式：<b>${MODES.find(m=>m.id===G.mode).n}</b>`;
+    `已選擇 <b>${s.n}</b> — ${s.t}<br>模式：<b>${fName(MODES,G.mode,G.mode)}</b>`;
   $('opick').classList.toggle('show',G.mode==='single');
   const sel=$('osel');
   if(!sel.options.length){
@@ -7365,7 +7466,7 @@ function renderCodex(){
       ['最高連鎖','×'+(B.combo||0)],
             ['隱藏快取',s.secrets],
       ['無盡循環',s.bestCycle],
-      ['毒株通關',Object.keys(s.winBy||{}).length+'/6']
+      ['毒株通關',Object.keys(s.winBy||{}).length+'/'+STR.length]
     ].map(x=>
       `<div class="bs"><div class="bv">${x[1]}</div><div class="bl2">${x[0]}</div></div>`
     ).join('')}</div>
@@ -7429,6 +7530,8 @@ function update(dt){
     lose('time');
     return;
   }
+  if(r.projs.length>140) r.projs.splice(0,r.projs.length-140);
+  if(r.zones.length>40) r.zones.splice(0,r.zones.length-40);
   const p=r.p;
   const m=r.m;
   const f=r.f;
@@ -7911,6 +8014,18 @@ function update(dt){
         }
       } else patrol(e,dt,room,fm);
     }
+    for(const o of r.ens){
+      if(o===e||o.dead) continue;
+      const dx=e.x-o.x, dy=e.y-o.y;
+      const sd=dx*dx+dy*dy;
+      const min=e.r+o.r+6;
+      if(sd<min*min&&sd>.01){
+        const d=Math.sqrt(sd);
+        const push=(min-d)/d*46*dt;
+        e.x+=dx/d*push;
+        e.y+=dy/d*push;
+      }
+    }
     e.x=cl(e.x+e.vx*dt,e.r+16,room.w-e.r-16);
     e.y=cl(e.y+e.vy*dt,e.r+16,room.h-e.r-16);
     e.vx*=Math.pow(.05,dt);
@@ -8070,7 +8185,7 @@ function update(dt){
     if(r.purge===null){
       r.purge=15;
       AU.sfx('alarm');
-      toast('⚠ <b>暴露度危急</b> — 全面清除倒數！立即潛伏！','bad',3600);
+      toast('<b>暴露度危急</b> — 全面清除倒數！立即潛伏！','bad',3600);
     }
     r.purge-=dt;
     if(r.purge<=0){
@@ -8266,7 +8381,7 @@ function doneCell(c){
     }
   }
   if(r.room.type==='resource'&&c.type==='rare') r.room.rareDone++;
-  if(r.boss&&r.boss.id==='mucosaBoss'&&r.boss.shield&&
+  if(r.boss&&r.boss.id==='mucosaBoss'&&r.boss.shield&&r.cells.length>0&&
      r.cells.filter(x=>x.inf).length/r.cells.length>=.5){
     r.boss.shield=0;
     AU.sfx('break');
@@ -8358,12 +8473,16 @@ function bossPh(b,ph){
   if(b.id==='nodule'&&ph===2) spawnCore(b);
   if(b.id==='brainGuard'&&ph===3){
     r.purge=75;
-    toast('⚠ <b>全面清除倒數 75 秒</b> — 擊敗大腦守衛！','bad',5000);
+    toast('<b>全面清除倒數 75 秒</b> — 擊敗大腦守衛！','bad',5000);
   }
 }
 function spawnCore(b){
   const r=G.r;
-  const c=r.spawn('core',b.x+80,b.y,0);
+  if(b.core&&!b.core.dead) b.core.dead=1;
+  const rm=r.room||{w:1200,h:800};
+  const cx=cl(b.x+80,40,rm.w-40);
+  const cy=cl(b.y,40,rm.h-40);
+  const c=r.spawn('core',cx,cy,0);
   c.n='結節核心';
   b.core=c;
   toast('結節核心現身 — 摧毀它移除減傷！','gold',3200);
@@ -8455,7 +8574,7 @@ function bossAI(dt){
           const pa=Math.atan2(p.y-b.y,p.x-b.x);
           let da=Math.abs(pa-a);
           if(da>Math.PI) da=TAU-da;
-          if(pd<240&&da<.6){
+          if(pd<240&&da<.55){
             p.slow=3;
             hurt(10);
             toast('黏液噴射 — 減速 3 秒','bad',1600);
@@ -8606,9 +8725,11 @@ function bossAI(dt){
         const n=b.ph>=2?14:8;
         for(let i=0;i<n;i++){
           setTimeout(()=>{
-            if(!G.r||G.r.boss!==b) return;
-            G.r.projs.push({
-              x:cl(p.x+ri(r.rng,-180,180),40,room.w-40),
+            const gr=G.r;
+            if(!gr||gr.boss!==b) return;
+            const rm=gr.room||{w:1200};
+            gr.projs.push({
+              x:cl(p.x+ri(gr.rng,-180,180),40,rm.w-40),
               y:30,
               vx:0,
               vy:270,
@@ -8672,7 +8793,7 @@ function bossAI(dt){
 }
 function tutorial(){
   const r=G.r;
-  if(!SV.d.set.hints||r.oi>0) return;
+  if(!SV.d.set.hints||r.oi>0||r.cycle) return;
   const t=r.tut;
   if(!t.m1&&r.time>1){
     t.m1=1;
@@ -8712,6 +8833,8 @@ function resize(){
   VH=innerHeight;
   cv.width=VW*DPR;
   cv.height=VH*DPR;
+  mm.width=156*DPR;
+  mm.height=104*DPR;
 }
 addEventListener('resize',resize);
 resize();
@@ -8731,6 +8854,7 @@ function gs(c){
   return k;
 }
 function glow(x,y,r,c,a=1){
+  if(!fxOn()) return;
   ctx.globalAlpha=a;
   ctx.globalCompositeOperation='lighter';
   ctx.drawImage(gs(c),x-r,y-r,r*2,r*2);
@@ -8758,6 +8882,7 @@ function rr(x,y,w,h,r){
   ctx.closePath();
 }
 const GRN=()=>SV.d.set.cb?'#3da5ff':'#4dff88';
+const fxOn=()=>SV.d.set.fx!==false;
 const AMB={c:[],m:[],t:0};
 for(let i=0;i<16;i++){
   AMB.c.push({
@@ -8787,7 +8912,7 @@ function ambient(dt){
   g.addColorStop(1,'#041018');
   ctx.fillStyle=g;
   ctx.fillRect(0,0,VW,VH);
-  for(const c of AMB.c){
+  if(fxOn()) for(const c of AMB.c){
     c.x+=Math.cos(c.ph+AMB.t*.1)*c.sp*dt;
     c.y+=Math.sin(c.ph*1.3+AMB.t*.08)*c.sp*dt;
     if(c.x<-.1) c.x=1.1;
@@ -8809,17 +8934,19 @@ function ambient(dt){
     ctx.fillStyle=hA(col,.14);
     ctx.fill();
   }
-  ctx.fillStyle='rgba(140,220,255,.35)';
-  for(const m of AMB.m){
-    m.y-=m.sp*dt;
-    if(m.y<0) m.y=1;
-    ctx.globalAlpha=.2+.3*Math.sin(AMB.t+m.ph);
-    ctx.beginPath();
-    ctx.arc((m.x+Math.sin(AMB.t*.3+m.ph)*.01)*VW,m.y*VH,m.r,0,TAU);
-    ctx.fill();
+  if(fxOn()){
+    ctx.fillStyle='rgba(140,220,255,.35)';
+    for(const m of AMB.m){
+      m.y-=m.sp*dt;
+      if(m.y<0) m.y=1;
+      ctx.globalAlpha=.2+.3*Math.sin(AMB.t+m.ph);
+      ctx.beginPath();
+      ctx.arc((m.x+Math.sin(AMB.t*.3+m.ph)*.01)*VW,m.y*VH,m.r,0,TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha=1;
   }
-  ctx.globalAlpha=1;
-  if(VW>760){
+  if(VW>760&&fxOn()){
     const hx=VW*.78;
     const hy=VH*.42;
     const hr=Math.min(VW,VH)*.08;
@@ -8911,10 +9038,6 @@ function reticle(){
   ctx.moveTo(VW/2,VH/2+5);
   ctx.lineTo(VW/2,VH/2+14);
   ctx.stroke();
-  ctx.fillStyle='rgba(143,180,196,.5)';
-  ctx.font='600 10px Chakra Petch';
-  ctx.textAlign='left';
-  ctx.fillText('MAG ×400 · SCOPE LOCK',m+4,VH-m-8);
 }
 function render(dt){
   const r=G.r;
@@ -9689,7 +9812,7 @@ function enemy(e){
   if(e.stun>0){
     ctx.fillStyle='#ffd23d';
     ctx.font='700 12px Chakra Petch';
-    ctx.fillText('✦',e.x+Math.sin(G.t*6)*8,e.y-e.r-12);
+    ctx.fillText('暈',e.x+Math.sin(G.t*6)*8,e.y-e.r-12);
   }
   if(e.marked>0){
     ctx.strokeStyle=hA('#ffd23d',.9);
@@ -9789,7 +9912,7 @@ function boss(b,r){
   if(b.stun>0){
     ctx.fillStyle='#ffd23d';
     ctx.font='700 16px Chakra Petch';
-    ctx.fillText('✦ ✦',b.x,b.y-b.r-16);
+    ctx.fillText('暈眩',b.x,b.y-b.r-16);
   }
 }
 function telegraph(tl){
@@ -9883,7 +10006,7 @@ function exitArrow(r){
 }
 function minimap(r,o){
   const room=r.room;
-  mc.setTransform(1,0,0,1,0,0);
+  mc.setTransform(DPR,0,0,DPR,0,0);
   mc.clearRect(0,0,156,104);
   mc.fillStyle='rgba(3,14,20,.9)';
   mc.fillRect(0,0,156,104);
@@ -9971,7 +10094,7 @@ function buildSkills(){
       `<span class="k">${s.key}</span>${IC[s.i]}`+
       (s.c?`<span class="c">${s.c}</span>`:'')+
       `<div class="cd"></div><div class="ct"></div>`;
-    e.onclick=()=>{
+    const fn=()=>{
       if(G.s!=='game') return;
       const map={
         rep:tryRep,
@@ -9983,6 +10106,10 @@ function buildSkills(){
       if(map[s.k]) map[s.k]();
       if(s.k==='lurk') IN.tlurk=!IN.tlurk;
     };
+    e.onclick=fn;
+    act(e,fn);
+    s._el=e;
+    s._ct=e.querySelector('.ct');
     b.appendChild(e);
   });
 }
@@ -10033,8 +10160,10 @@ function syncHUD(force){
       b.appendChild(d);
     }
   }
-  document.querySelectorAll('.sk').forEach(e=>{
-    const k=e.dataset.k;
+  SK.forEach(s=>{
+    const e=s._el;
+    if(!e) return;
+    const k=s.k;
     let cd=0;
     let tt=1;
     let dis=0;
@@ -10066,8 +10195,10 @@ function syncHUD(force){
     }
     if(k==='lurk') on=p.lurk;
     if(k==='infect') on=!!p.tgt;
-    e.style.setProperty('--p',cl(cd/tt*100,0,100));
-    e.querySelector('.ct').textContent=cd>.15?cd.toFixed(cd<3?1:0):'';
+    const pc=cl(cd/tt*100,0,100);
+    if(s._p!==pc){ s._p=pc; e.style.setProperty('--p',pc); }
+    const ct=cd>.15?cd.toFixed(cd<3?1:0):'';
+    if(s._ctx!==ct){ s._ctx=ct; s._ct.textContent=ct; }
     e.classList.toggle('dis',!!dis&&cd<=0);
     e.classList.toggle('on',!!on);
     e.classList.toggle('ready',!!rdy);
@@ -10077,15 +10208,19 @@ function syncHUD(force){
   if(r.limit) sub=`剩餘 ${fT(r.limit-r.time)} · `+sub;
   st('ojs',sub);
   let op=0;
-  if(room.type==='normal') op=r.cells.filter(c=>c.inf).length/room.need;
-  else if(room.type==='resource') op=room.rareDone/room.rareNeed;
-  else if(room.type==='battle') op=r.waveIdx/room.waves.length;
-  else if(room.type==='boss'&&r.boss) op=1-r.boss.hp/r.boss.max;
+  if(room.type==='normal'&&room.need>0) op=r.cells.filter(c=>c.inf).length/room.need;
+  else if(room.type==='resource'&&room.rareNeed>0) op=room.rareDone/room.rareNeed;
+  else if(room.type==='battle'&&room.waves.length>0) op=r.waveIdx/room.waves.length;
+  else if(room.type==='boss'&&r.boss&&r.boss.max>0) op=1-r.boss.hp/r.boss.max;
   else op=room.cleared?1:0;
   sw('ojf',cl(op*100,0,100));
   const cb=$('combo');
-  cb.classList.toggle('show',r.combo>=2);
-  if(r.combo>=2) cb.innerHTML=`裂解連鎖 <b>×${r.combo}</b>`;
+  const ck=r.combo>=2?r.combo:0;
+  if(HC.combo!==ck){
+    HC.combo=ck;
+    cb.classList.toggle('show',ck>=2);
+    cb.innerHTML=ck>=2?`裂解連鎖 <b>×${ck}</b>`:'';
+  }
   const showTut=SV.d.set.hints&&r.oi===0&&!r.cycle&&TUTS.some(([k])=>!r.tut[k]);
   $('tut').classList.toggle('show',showTut);
   if(showTut){
@@ -10110,9 +10245,9 @@ function syncHUD(force){
       ).join('');
     }
     let sh='';
-    if(r.boss.id==='mucosaBoss'&&r.boss.shield) sh='🛡 黏液護盾 -30%';
-    if(r.boss.id==='nodule'&&r.boss.core&&!r.boss.core.dead) sh='🛡 核心減傷 -50%';
-    if(r.boss.id==='brainGuard'&&r.ens.some(e=>e.node&&!e.dead)) sh='🛡 大腦屏障 -40%';
+    if(r.boss.id==='mucosaBoss'&&r.boss.shield) sh=IC.shield+'黏液護盾 -30%';
+    if(r.boss.id==='nodule'&&r.boss.core&&!r.boss.core.dead) sh=IC.shield+'核心減傷 -50%';
+    if(r.boss.id==='brainGuard'&&r.ens.some(e=>e.node&&!e.dead)) sh=IC.shield+'大腦屏障 -40%';
     st('bsh',sh);
   } else bb.classList.remove('show');
   const pg=$('purge');
@@ -10142,9 +10277,9 @@ function syncHUD(force){
   const o=ORG[Math.min(5,r.oi)];
   const diffTx=SV.d.set.diff==='hard'?'嚴酷':SV.d.set.diff==='easy'?'輕鬆':'標準';
   const lbl=
-    `${r.cycle?`循環 ${r.cycle+1} · `:''}器官 ${r.oi+1}/6 · <b>${o.n}</b> · `+
+    `${r.cycle?`循環 ${r.cycle+1} · `:''}器官 ${r.oi+1}/${ORG.length} · <b>${o.n}</b> · `+
     `房間 ${Math.min(r.ri+1,r.steps+1)}/${r.steps+1} · `+
-    `${MODES.find(x=>x.id===r.mode).n} · ${diffTx} · SEED #${r.seed}`;
+    `${fName(MODES,r.mode,r.mode)} · ${diffTx} · SEED #${r.seed}`;
   if(HC.lbl!==lbl){
     HC.lbl=lbl;
     $('info').innerHTML=lbl;
@@ -10161,7 +10296,7 @@ function syncHUD(force){
    ════════════════════════════════════════════════════════════ */
 let last=performance.now();
 function frame(now){
-  let dt=Math.min(.05,(now-last)/1000);
+  let dt=Math.min(.05,Math.max(0,(now-last)/1000));
   last=now;
   G.t+=dt;
   if(G.hs>0){
@@ -10226,6 +10361,7 @@ function wire(){
   click('sback',()=>setS(G.mode==='standard'?'title':'modes'));
   click('deploy',()=>{
     const s=STR.find(x=>x.id===G.strain);
+    if(!s) return;
     if(!s.u()){
       toast(s.l,'bad');
       return;
@@ -10342,7 +10478,7 @@ function wire(){
       return mu?mu.n:id;
     }).join('、');
     const txt='入侵者 INTRUDER v0.2\n'+
-      '模式：'+MODES.find(m=>m.id===r.mode).n+' · 毒株：'+STR.find(x=>x.id===r.strain).n+'\n'+
+      '模式：'+fName(MODES,r.mode,r.mode)+' · 毒株：'+fName(STR,r.strain,r.strain)+'\n'+
       '種子：#'+r.seed+'\n'+
       '評級：'+$('rg').textContent+' · 時間：'+fT(r.time)+' · 擊殺：'+r.kills+'\n'+
       '突變：'+(muts||'無');
@@ -10354,11 +10490,11 @@ function wire(){
   click('rtitle',toTitle);
   $('ov-organ').addEventListener('click',advOrgan);
   $('sv').addEventListener('input',e=>{
-    SV.d.set.vol=+e.target.value;
-    SV.save();
+    SV.d.set.vol=cl(+e.target.value,0,100);
     AU.init();
     AU.apply();
   });
+  $('sv').addEventListener('change',()=>SV.save());
   $('sd').addEventListener('change',e=>{
     SV.d.set.diff=e.target.value;
     SV.save();
@@ -10368,7 +10504,7 @@ function wire(){
     ['ss','shake'],
     ['sh','hints'],
     ['sc','cb'],
-        ['shc','hc'],
+    ['shc','hc'],
     ['sdd','dd'],
     ['sfq','fx']
   ].forEach(([i,k])=>{
