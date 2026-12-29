@@ -9136,7 +9136,7 @@ let DPR=1;
 let VW=0;
 let VH=0;
 function resize(){
-  DPR=Math.min(devicePixelRatio||1,1.75);
+  DPR=Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1.5:1.75);
   VW=innerWidth;
   VH=innerHeight;
   cv.width=VW*DPR;
@@ -9179,6 +9179,377 @@ function blob(x,y,r,n,t,s,a=.12){
     i?ctx.lineTo(px,py):ctx.moveTo(px,py);
   }
   ctx.closePath();
+}
+
+/* ════════════════════════════════════════════════════════════
+   半寫實顯微細胞：全部程序化離屏快取，避免每幀重建漸層
+   ════════════════════════════════════════════════════════════ */
+function mixHex(a,b,t){
+  const A=parseInt(a.slice(1),16), B=parseInt(b.slice(1),16);
+  const ar=A>>16&255, ag=A>>8&255, ab=A&255;
+  const br=B>>16&255, bg=B>>8&255, bb=B&255;
+  const q=v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0');
+  return '#'+q(ar+(br-ar)*t)+q(ag+(bg-ag)*t)+q(ab+(bb-ab)*t);
+}
+function shadeHex(c,t){ return t>=0?mixHex(c,'#e8fff8',t):mixHex(c,'#010509',-t); }
+function artRng(seed){
+  let s=(seed>>>0)||1;
+  return ()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; };
+}
+function hashKey(s){
+  let h=2166136261;
+  for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); }
+  return h>>>0;
+}
+const TEX_S=(matchMedia('(max-width:700px),(pointer:coarse)').matches?160:224);
+const TEX_C=TEX_S/2, TEX_R=TEX_S*0.3125, TEX_SCALE=TEX_S/TEX_R;
+const bioCache=new Map();
+function organicPath(g,cx,cy,r,n,rnd,jit=.045){
+  g.beginPath();
+  for(let i=0;i<=n;i++){
+    const a=i/n*TAU;
+    const rr=r*(1+(rnd()*2-1)*jit);
+    const x=cx+Math.cos(a)*rr, y=cy+Math.sin(a)*rr;
+    i?g.lineTo(x,y):g.moveTo(x,y);
+  }
+  g.closePath();
+}
+function drawNucleus(g,x,y,nr,type,col,rnd){
+  const top=mixHex(col,'#d8ccff',.22);
+  const mid=mixHex(col,'#39315f',.48);
+  const edge=mixHex(col,'#080d1c',.76);
+  const lobes=type==='lobed'?[
+    [-.34,.02,.72,.82,-.35],[.22,-.16,.76,.7,.32],[.2,.28,.62,.58,.1]
+  ]:[[0,0,1,1,-.25]];
+  for(const [ox,oy,sx,sy,rot] of lobes){
+    const nx=x+ox*nr, ny=y+oy*nr, rx=nr*sx, ry=nr*sy;
+    const ng=g.createRadialGradient(nx-rx*.35,ny-ry*.42,rx*.08,nx,ny,Math.max(rx,ry)*1.12);
+    ng.addColorStop(0,hA(top,.62));
+    ng.addColorStop(.52,hA(mid,.72));
+    ng.addColorStop(1,hA(edge,.86));
+    g.save();g.translate(nx,ny);g.rotate(rot);g.scale(1,sy/sx);
+    g.beginPath();g.arc(0,0,rx,0,TAU);g.fillStyle=ng;g.fill();
+    g.lineWidth=1.6;g.strokeStyle='rgba(5,8,20,.48)';g.stroke();
+    g.beginPath();g.arc(rx*.18,-rx*.12,rx*.22,0,TAU);
+    g.fillStyle='rgba(4,7,17,.42)';g.fill();
+    for(let i=0;i<5;i++){
+      const a=rnd()*TAU, d=rx*(.25+rnd()*.55);
+      g.beginPath();g.arc(Math.cos(a)*d,Math.sin(a)*d,1.1+rnd()*1.3,0,TAU);
+      g.fillStyle=`rgba(220,210,255,${.08+rnd()*.10})`;g.fill();
+    }
+    g.restore();
+  }
+}
+function bioTexture(color,o={}){
+  const key=[o.kind||'cell',color,o.variant||0,o.nuc||'round',o.gran||0,o.spikes||0,
+    o.cilia||0,o.vac||0,o.lesion?1:0,o.burnt?1:0,o.nucCol||'',o.seed||0].join('|');
+  if(bioCache.has(key)) return bioCache.get(key);
+  if(bioCache.size>150) bioCache.delete(bioCache.keys().next().value);
+  const cv=document.createElement('canvas');cv.width=cv.height=TEX_S;
+  const g=cv.getContext('2d'), C=TEX_C, R=TEX_R;
+  const rnd=artRng(hashKey(key));
+  const shapeRnd=artRng(hashKey(key+'shape'));
+  const base=o.burnt?mixHex(color,'#53616a',.62):color;
+  const hi=shadeHex(base,.34), lo=shadeHex(base,-.55);
+  g.lineCap='round';g.lineJoin='round';
+
+  if(o.cilia){
+    const n=o.cilia===true?26:o.cilia;
+    for(let i=0;i<n;i++){
+      const a=i/n*TAU+(rnd()-.5)*.08, bend=(rnd()-.5)*18, len=R+8+rnd()*13;
+      const x1=C+Math.cos(a)*R*.9, y1=C+Math.sin(a)*R*.9;
+      const x2=C+Math.cos(a+.08)*len, y2=C+Math.sin(a+.08)*len;
+      g.beginPath();g.moveTo(x1,y1);
+      g.quadraticCurveTo(C+Math.cos(a)*R+bend,C+Math.sin(a)*R-bend*.4,x2,y2);
+      g.strokeStyle=hA(hi,.16+rnd()*.2);g.lineWidth=1.5+rnd()*1.4;g.stroke();
+    }
+  }
+  if(o.spikes){
+    const n=o.spikes===true?12:o.spikes;
+    for(let i=0;i<n;i++){
+      const a=i/n*TAU+(rnd()-.5)*.12, len=R+7+rnd()*8;
+      const x1=C+Math.cos(a)*R*.84, y1=C+Math.sin(a)*R*.84;
+      const x2=C+Math.cos(a)*len, y2=C+Math.sin(a)*len;
+      g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);
+      g.strokeStyle=hA(hi,.34+rnd()*.24);g.lineWidth=2.4+rnd()*1.5;g.stroke();
+      g.beginPath();g.arc(x2,y2,2.4+rnd()*2.2,0,TAU);
+      g.fillStyle=hA(hi,.34+rnd()*.28);g.fill();
+    }
+  }
+
+  organicPath(g,C,C,R,15,shapeRnd,o.irregular??.065);
+  const cg=g.createRadialGradient(C-R*.36,C-R*.42,R*.06,C,C,R*1.12);
+  cg.addColorStop(0,hA(hi,.58));
+  cg.addColorStop(.38,hA(base,.34));
+  cg.addColorStop(.76,hA(base,.20));
+  cg.addColorStop(1,hA(lo,.72));
+  g.fillStyle=cg;g.fill();
+
+  g.save();g.clip();
+  // 內質網/細胞質流紋
+  for(let i=0;i<6;i++){
+    const y=C-R*.55+i*R*.22+(rnd()-.5)*8;
+    g.beginPath();
+    g.moveTo(C-R*.72,y);
+    g.bezierCurveTo(C-R*.25,y-12+rnd()*20,C+R*.22,y+12-rnd()*20,C+R*.72,y+(rnd()-.5)*10);
+    g.strokeStyle=hA(hi,.055+rnd()*.07);g.lineWidth=1.2+rnd()*1.8;g.stroke();
+  }
+  // 細胞質顆粒
+  const gn=o.gran??18;
+  for(let i=0;i<gn;i++){
+    const a=rnd()*TAU, d=R*(.18+rnd()*.68), x=C+Math.cos(a)*d, y=C+Math.sin(a)*d;
+    const rr=.9+rnd()*2.5;
+    g.beginPath();g.ellipse(x,y,rr*(.7+rnd()*.8),rr,rnd()*TAU,0,TAU);
+    g.fillStyle=rnd()<.55?hA(hi,.10+rnd()*.16):hA('#020812',.12+rnd()*.18);
+    g.fill();
+  }
+  // 粒線體/胞器
+  const mito=o.mito??4;
+  for(let i=0;i<mito;i++){
+    const a=rnd()*TAU,d=R*(.28+rnd()*.48),x=C+Math.cos(a)*d,y=C+Math.sin(a)*d;
+    g.save();g.translate(x,y);g.rotate(rnd()*TAU);
+    g.beginPath();g.ellipse(0,0,5+rnd()*4,2.4+rnd()*1.5,0,0,TAU);
+    g.fillStyle=hA(hi,.08);g.fill();
+    g.strokeStyle=hA(hi,.18);g.lineWidth=1;g.stroke();
+    g.beginPath();g.moveTo(-3.4,0);g.quadraticCurveTo(-1,-2,1,0);g.quadraticCurveTo(2.6,1.6,4,0);
+    g.strokeStyle=hA('#eafffb',.16);g.stroke();g.restore();
+  }
+  // 空泡
+  for(let i=0;i<(o.vac||0);i++){
+    const a=rnd()*TAU,d=R*(.22+rnd()*.5),x=C+Math.cos(a)*d,y=C+Math.sin(a)*d,vr=4+rnd()*8;
+    const vg=g.createRadialGradient(x-vr*.3,y-vr*.3,1,x,y,vr);
+    vg.addColorStop(0,hA('#dff8ff',.13));vg.addColorStop(1,hA('#020812',.18));
+    g.fillStyle=vg;g.beginPath();g.arc(x,y,vr,0,TAU);g.fill();
+    g.strokeStyle=hA(hi,.12);g.lineWidth=1;g.stroke();
+  }
+  if(o.lesion){
+    for(let i=0;i<5;i++){
+      const a=rnd()*TAU,d=R*(.18+rnd()*.58),x=C+Math.cos(a)*d,y=C+Math.sin(a)*d,vr=5+rnd()*10;
+      g.beginPath();g.ellipse(x,y,vr,vr*(.55+rnd()*.5),rnd()*TAU,0,TAU);
+      g.fillStyle=o.burnt?'rgba(4,8,10,.34)':hA('#06251d',.28+rnd()*.18);g.fill();
+      if(!o.burnt){
+        g.beginPath();g.arc(x+vr*.2,y-vr*.1,1.5+rnd()*1.8,0,TAU);
+        g.fillStyle=hA('#8dffd0',.34);g.fill();
+      }
+    }
+  }
+  g.restore();
+
+  if(o.nuc!=='none'){
+    const nc=o.nucCol||(o.burnt?'#66727a':mixHex(base,'#b9a7ff',.58));
+    drawNucleus(g,C+R*.14,C-R*.1,R*(o.nuc==='large'?.40:.31),o.nuc||'round',nc,rnd);
+  }
+
+  // 厚細胞膜：外暗邊＋通透膜＋高光
+  organicPath(g,C,C,R,15,artRng(hashKey(key+'shape')),o.irregular??.065);
+  g.lineWidth=7;g.strokeStyle='rgba(1,8,13,.48)';g.stroke();
+  g.lineWidth=3.1;g.strokeStyle=hA(hi,.48);g.stroke();
+  g.lineWidth=1.1;g.strokeStyle='rgba(235,255,250,.20)';g.stroke();
+  for(let i=0;i<16;i++){
+    const a=i/16*TAU+rnd()*.12;
+    g.beginPath();g.arc(C+Math.cos(a)*R*.94,C+Math.sin(a)*R*.94,1.1+rnd()*.9,0,TAU);
+    g.fillStyle=hA(hi,.22+rnd()*.2);g.fill();
+  }
+  bioCache.set(key,cv);
+  return cv;
+}
+function drawBio(x,y,r,color,opt={}){
+  if(!r||r<=0) return;
+  const img=bioTexture(color,opt);
+  const seed=opt.seed||0;
+  const breath=opt.breath??.018;
+  const sc=(1+Math.sin(G.t*(opt.spd||1.12)+seed)*breath)*(opt.scale||1);
+  const rot=opt.rot!==undefined?opt.rot:Math.sin(G.t*.22+seed)*.055;
+  ctx.save();
+  ctx.globalAlpha*=opt.alpha??1;
+  ctx.translate(x,y);ctx.rotate(rot);ctx.scale(sc,sc);
+  const d=r*TEX_SCALE;
+  ctx.drawImage(img,-d/2,-d/2,d,d);
+  ctx.restore();
+}
+const pathogenCache=new Map();
+function pathogenTexture(c){
+  if(pathogenCache.has(c)) return pathogenCache.get(c);
+  const cv=document.createElement('canvas');cv.width=cv.height=TEX_S;
+  const g=cv.getContext('2d'),C=TEX_C,R=66,rnd=artRng(hashKey('virus'+c));
+  const shapeRnd=artRng(hashKey('virus'+c+'shape'));
+  g.lineCap='round';
+  for(let i=0;i<20;i++){
+    const a=i/20*TAU+(rnd()-.5)*.1,len=R+9+rnd()*9;
+    const x1=C+Math.cos(a)*R*.82,y1=C+Math.sin(a)*R*.82;
+    const x2=C+Math.cos(a)*len,y2=C+Math.sin(a)*len;
+    g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);
+    g.strokeStyle=hA(mixHex(c,'#ffd7ea',.35),.48);g.lineWidth=3;g.stroke();
+    g.beginPath();g.arc(x2,y2,3.4+rnd()*2,0,TAU);
+    g.fillStyle=hA('#ffc2dc',.55);g.fill();
+  }
+  organicPath(g,C,C,R,16,shapeRnd,.05);
+  const grad=g.createRadialGradient(C-R*.35,C-R*.4,R*.08,C,C,R*1.1);
+  grad.addColorStop(0,hA('#ffd2e4',.72));
+  grad.addColorStop(.34,hA(c,.58));
+  grad.addColorStop(.76,hA(mixHex(c,'#5b0b2b',.45),.62));
+  grad.addColorStop(1,hA('#16040d',.86));
+  g.fillStyle=grad;g.fill();
+  g.save();g.clip();
+  for(let i=0;i<22;i++){
+    const a=rnd()*TAU,d=R*(.15+rnd()*.7);
+    g.beginPath();g.arc(C+Math.cos(a)*d,C+Math.sin(a)*d,1.2+rnd()*2.4,0,TAU);
+    g.fillStyle=rnd()<.5?'rgba(255,220,235,.22)':'rgba(70,4,28,.28)';g.fill();
+  }
+  g.beginPath();
+  for(let i=0;i<42;i++){
+    const a=i*.42, rr=R*(.12+i*.011);
+    const x=C+Math.cos(a)*rr*.8, y=C+Math.sin(a)*rr*.58;
+    i?g.lineTo(x,y):g.moveTo(x,y);
+  }
+  g.strokeStyle='rgba(255,226,238,.34)';g.lineWidth=3;g.stroke();
+  for(let i=0;i<9;i++){
+    const a=rnd()*TAU,d=R*(.2+rnd()*.45);
+    g.beginPath();g.arc(C+Math.cos(a)*d,C+Math.sin(a)*d,3+rnd()*2,0,TAU);
+    g.fillStyle=hA('#7a173d',.42);g.fill();
+  }
+  g.restore();
+  organicPath(g,C,C,R,16,artRng(hashKey('virus'+c+'shape')),.05);
+  g.lineWidth=7;g.strokeStyle='rgba(10,2,7,.55)';g.stroke();
+  g.lineWidth=2.6;g.strokeStyle='rgba(255,205,226,.58)';g.stroke();
+  pathogenCache.set(c,cv);
+  return cv;
+}
+function drawPathogen(x,y,r,rot,c,a=1){
+  if(!r||r<=0)return;
+  const img=pathogenTexture(c);
+  ctx.save();ctx.globalAlpha*=a;ctx.translate(x,y);ctx.rotate(rot||0);
+  const sc=1+Math.sin(G.t*1.4+x*.01)*.018,d=r*TEX_SCALE*1.04;
+  ctx.scale(sc,sc);ctx.drawImage(img,-d/2,-d/2,d,d);ctx.restore();
+}
+
+const tissueTileCache=new Map(), tissuePatternCache=new Map();
+function tissueTile(id){
+  if(tissueTileCache.has(id)) return tissueTileCache.get(id);
+  const S=512,cv=document.createElement('canvas');cv.width=cv.height=S;
+  const g=cv.getContext('2d'),o=ORG.find(q=>q.id===id)||ORG[0],ac=o.ac,rnd=artRng(hashKey('tissue'+id));
+  g.lineCap='round';g.lineJoin='round';
+  if(id==='mucosa'){
+    for(let row=-1;row<5;row++) for(let col=-1;col<7;col++){
+      const x=col*82+(row%2)*34+(rnd()-.5)*12, y=row*112+(rnd()-.5)*10, w=58+rnd()*14,h=92+rnd()*24;
+      g.beginPath();g.moveTo(x,y+h);g.quadraticCurveTo(x-8,y+h*.45,x+w*.18,y+8);
+      g.quadraticCurveTo(x+w*.5,y-8,x+w*.82,y+8);g.quadraticCurveTo(x+w+8,y+h*.45,x+w,y+h);g.closePath();
+      g.fillStyle=hA(ac,.025+rnd()*.025);g.fill();g.strokeStyle=hA(ac,.07+rnd()*.05);g.lineWidth=1.4;g.stroke();
+      g.beginPath();g.ellipse(x+w*.5,y+h*.72,10,15,rnd()*.4,0,TAU);g.fillStyle=hA('#b9a7ff',.055);g.fill();
+      if(rnd()<.7){g.beginPath();g.moveTo(x+w*.2,y+6);g.quadraticCurveTo(x+w*.5,y-10-rnd()*10,x+w*.8,y+6);g.strokeStyle=hA(ac,.10);g.stroke();}
+    }
+  }else if(id==='vessel'){
+    for(let i=0;i<26;i++){
+      const x=rnd()*S,y=rnd()*S,rx=18+rnd()*22,ry=8+rnd()*10,rot=rnd()*TAU;
+      g.save();g.translate(x,y);g.rotate(rot);
+      const rg=g.createRadialGradient(-rx*.25,-ry*.3,1,0,0,rx);
+      rg.addColorStop(0,hA('#ff9aa8',.10));rg.addColorStop(.62,hA(ac,.075));rg.addColorStop(1,hA('#5d0d1c',.13));
+      g.beginPath();g.ellipse(0,0,rx,ry,0,0,TAU);g.fillStyle=rg;g.fill();
+      g.strokeStyle=hA('#ff8a9a',.10);g.lineWidth=1.2;g.stroke();
+      g.beginPath();g.ellipse(0,0,rx*.38,ry*.34,0,0,TAU);g.fillStyle='rgba(35,4,12,.16)';g.fill();g.restore();
+    }
+    for(let i=0;i<10;i++){
+      g.beginPath();const y=rnd()*S;g.moveTo(-20,y);
+      g.bezierCurveTo(S*.3,y+(rnd()-.5)*70,S*.7,y+(rnd()-.5)*70,S+20,y+(rnd()-.5)*30);
+      g.strokeStyle=hA(ac,.055);g.lineWidth=5+rnd()*8;g.stroke();
+    }
+  }else if(id==='lung'){
+    for(let i=0;i<13;i++){
+      const x=rnd()*S,y=rnd()*S,r=38+rnd()*58;
+      g.beginPath();
+      for(let j=0;j<=10;j++){const a=j/10*TAU,rr=r*(.82+rnd()*.24);const px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;j?g.lineTo(px,py):g.moveTo(px,py);}
+      g.closePath();g.fillStyle=hA(ac,.018);g.fill();g.strokeStyle=hA(ac,.075);g.lineWidth=2+rnd()*2;g.stroke();
+    }
+  }else if(id==='liver'){
+    for(let i=0;i<34;i++){
+      const x=rnd()*S,y=rnd()*S,r=16+rnd()*18;
+      g.beginPath();g.ellipse(x,y,r,r*.72,rnd()*TAU,0,TAU);
+      g.fillStyle=hA(ac,.025);g.fill();g.strokeStyle=hA(ac,.055);g.lineWidth=1.2;g.stroke();
+      g.beginPath();g.arc(x,y,4+rnd()*3,0,TAU);g.fillStyle=hA('#b9a7ff',.05);g.fill();
+    }
+    for(let i=0;i<9;i++){
+      g.beginPath();const x=rnd()*S;g.moveTo(x,-20);
+      g.bezierCurveTo(x+(rnd()-.5)*120,S*.3,x+(rnd()-.5)*120,S*.7,x+(rnd()-.5)*80,S+20);
+      g.strokeStyle=hA('#5a2a16',.16);g.lineWidth=8+rnd()*10;g.stroke();
+      g.strokeStyle=hA(ac,.05);g.lineWidth=2;g.stroke();
+    }
+  }else if(id==='lymph'){
+    for(let i=0;i<150;i++){
+      const x=rnd()*S,y=rnd()*S,r=3+rnd()*7;
+      g.beginPath();g.arc(x,y,r,0,TAU);g.fillStyle=hA(ac,.035+rnd()*.05);g.fill();
+      g.beginPath();g.arc(x-r*.15,y-r*.15,r*.35,0,TAU);g.fillStyle=hA('#d8ccff',.05);g.fill();
+    }
+    for(let i=0;i<3;i++){
+      const x=80+rnd()*(S-160),y=80+rnd()*(S-160),r=48+rnd()*42;
+      g.beginPath();g.arc(x,y,r,0,TAU);g.strokeStyle=hA(ac,.09);g.lineWidth=3;g.stroke();
+      for(let j=0;j<30;j++){const a=rnd()*TAU,d=rnd()*r*.8;g.beginPath();g.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,2+rnd()*3,0,TAU);g.fillStyle=hA(ac,.07);g.fill();}
+    }
+  }else{
+    for(let i=0;i<16;i++){
+      const x=rnd()*S,y=rnd()*S;
+      g.beginPath();g.moveTo(x,y);
+      let px=x,py=y;
+      for(let j=0;j<4;j++){px+=(rnd()-.5)*150;py+=(rnd()-.5)*150;g.lineTo(px,py);}
+      g.strokeStyle=hA(ac,.07);g.lineWidth=1.4+rnd()*1.6;g.stroke();
+      g.beginPath();g.arc(x,y,10+rnd()*13,0,TAU);g.fillStyle=hA(ac,.035);g.fill();
+      g.beginPath();g.arc(x,y,4+rnd()*4,0,TAU);g.fillStyle=hA('#d8ccff',.07);g.fill();
+    }
+  }
+  tissueTileCache.set(id,cv);
+  return cv;
+}
+function drawTissue(o,room){
+  const w=room.w,h=room.h;
+  if(room._tissueId!==o.id||!room._tissue){
+    const layer=document.createElement('canvas');
+    layer.width=Math.max(1,Math.round(w)); layer.height=Math.max(1,Math.round(h));
+    const lg=layer.getContext('2d');
+    const pat=lg.createPattern(tissueTile(o.id),'repeat');
+    lg.fillStyle=pat;
+    lg.fillRect(0,0,w,h);
+    room._tissue=layer; room._tissueId=o.id;
+  }
+  const alpha={mucosa:.46,vessel:.58,lung:.5,liver:.52,lymph:.56,neural:.6}[o.id]||.5;
+  const z=(G.cam&&G.cam.z)||1;
+  const vw=VW/z+120, vh=VH/z+120;
+  const vx=G.cam?G.cam.x-vw/2:-60, vy=G.cam?G.cam.y-vh/2:-60;
+  const x0=cl(vx,0,w), y0=cl(vy,0,h);
+  const x1=cl(vx+vw,0,w), y1=cl(vy+vh,0,h);
+  if(x1<=x0||y1<=y0) return;
+  ctx.save();
+  ctx.globalAlpha=alpha*(fxOn()?1:.72);
+  ctx.drawImage(room._tissue,x0,y0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);
+  ctx.restore();
+}
+let screenLightKey='',screenLightCv=null;
+function screenLight(){
+  const key=VW+'x'+VH;
+  if(screenLightKey===key&&screenLightCv) return screenLightCv;
+  const cv=document.createElement('canvas');cv.width=Math.max(1,VW);cv.height=Math.max(1,VH);
+  const g=cv.getContext('2d');
+  let rg=g.createRadialGradient(VW*.48,-VH*.12,10,VW*.5,VH*.2,VH*.82);
+  rg.addColorStop(0,'rgba(205,245,255,.075)');rg.addColorStop(.48,'rgba(180,225,255,.018)');rg.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=rg;g.fillRect(0,0,VW,VH);
+  rg=g.createRadialGradient(VW*.5,VH*.55,Math.min(VW,VH)*.35,VW*.5,VH*.55,Math.max(VW,VH)*.78);
+  rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,4,9,.30)');
+  g.fillStyle=rg;g.fillRect(0,0,VW,VH);
+  screenLightKey=key;screenLightCv=cv;return cv;
+}
+const TM=[];
+for(let i=0;i<30;i++) TM.push({x:Math.random(),y:Math.random(),r:.7+Math.random()*1.7,sp:.008+Math.random()*.025,ph:Math.random()*TAU});
+function drawMotes(){
+  if(!fxOn())return;
+  const n=VW<700?14:26;
+  ctx.save();
+  for(let i=0;i<n;i++){
+    const m=TM[i];
+    const y=(((m.y-G.t*m.sp)%1)+1)%1;
+    const x=m.x+Math.sin(G.t*.25+m.ph)*.012;
+    const a=.035+.075*(.5+.5*Math.sin(G.t*.9+m.ph));
+    ctx.beginPath();ctx.arc(x*VW,y*VH,m.r,0,TAU);
+    ctx.fillStyle=`rgba(198,238,255,${a})`;ctx.fill();
+  }
+  ctx.restore();
 }
 function rr(x,y,w,h,r){
   ctx.beginPath();
@@ -9230,17 +9601,8 @@ function ambient(dt){
     const x=c.x*VW;
     const y=c.y*VH;
     const col=c.h<.6?'#19b8a6':c.h<.85?'#3d8bff':'#a05dff';
-    glow(x,y,c.r*2.2,col,.35);
-    ctx.strokeStyle=hA(col,.25);
-    ctx.lineWidth=1.5;
-    blob(x,y,c.r,9,AMB.t*.6,c.ph,.08);
-    ctx.stroke();
-    ctx.fillStyle=hA(col,.06);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(x+c.r*.2,y-c.r*.15,c.r*.3,0,TAU);
-    ctx.fillStyle=hA(col,.14);
-    ctx.fill();
+    glow(x,y,c.r*2.2,col,.28);
+    drawBio(x,y,c.r,col,{seed:c.ph,nuc:'round',gran:12,alpha:.42,breath:.035});
   }
   if(fxOn()){
     ctx.fillStyle='rgba(140,220,255,.35)';
@@ -9264,50 +9626,7 @@ function ambient(dt){
   reticle();
 }
 function virus(x,y,r,rot,c,a=1,lk=false){
-  ctx.save();
-  ctx.globalAlpha=a;
-  ctx.translate(x,y);
-  ctx.rotate(rot);
-  ctx.strokeStyle=hA('#ff7ad9',.9);
-  ctx.lineWidth=Math.max(1.5,r*.09);
-  for(let i=0;i<12;i++){
-    const ang=i/12*TAU;
-    const w=1+Math.sin(G.t*3+i*1.7)*.08;
-    ctx.beginPath();
-    ctx.moveTo(Math.cos(ang)*r*.85,Math.sin(ang)*r*.85);
-    ctx.lineTo(Math.cos(ang)*r*1.45*w,Math.sin(ang)*r*1.45*w);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(Math.cos(ang)*r*1.45*w,Math.sin(ang)*r*1.45*w,r*.13,0,TAU);
-    ctx.fillStyle='#ff7ad9';
-    ctx.fill();
-  }
-  const g=ctx.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r);
-  g.addColorStop(0,'#ff7ab5');
-  g.addColorStop(.6,c);
-  g.addColorStop(1,'#8e1050');
-  ctx.beginPath();
-  ctx.arc(0,0,r,0,TAU);
-  ctx.fillStyle=g;
-  ctx.fill();
-  ctx.strokeStyle=hA('#ffd0e6',.7);
-  ctx.lineWidth=1.4;
-  ctx.stroke();
-  ctx.beginPath();
-  for(let i=0;i<6;i++){
-    const ang=i/6*TAU+rot*.5;
-    const px=Math.cos(ang)*r*.5;
-    const py=Math.sin(ang)*r*.5;
-    i?ctx.lineTo(px,py):ctx.moveTo(px,py);
-  }
-  ctx.closePath();
-  ctx.strokeStyle=hA('#ffd0e6',.55);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0,0,r*.2,0,TAU);
-  ctx.fillStyle='#ffd0e6';
-  ctx.fill();
-  ctx.restore();
+  drawPathogen(x,y,r,rot,c,a);
   if(lk){
     ctx.strokeStyle=hA('#3fe3ff',.4);
     ctx.setLineDash([4,6]);
@@ -9593,6 +9912,8 @@ function render(dt){
   }
   if(r.boss&&r.boss.tele) telegraph(r.boss.tele);
   ctx.restore();
+  if(VW>=760) ctx.drawImage(screenLight(),0,0,VW,VH);
+  drawMotes();
   reticle();
   exitArrow(r);
   playerEdge(r);
@@ -9624,6 +9945,10 @@ function playerEdge(r){
   ctx.restore();
 }
 function deco(o,room,r){
+  ctx.save();
+  rr(8,8,room.w-16,room.h-16,26);
+  ctx.clip();
+  drawTissue(o,room);
   ctx.lineWidth=1;
   if(o.id==='mucosa'){
     ctx.strokeStyle=hA('#2ee6c8',.09);
@@ -9718,6 +10043,7 @@ function deco(o,room,r){
       ctx.fill();
     }
   }
+  ctx.restore();
 }
 function zone(z){
   const T=(s,x)=>{
@@ -9892,19 +10218,11 @@ function cell(c){
   const ct=CT[c.type];
   const gn=GRN();
   let mem=ct.c;
-  let fill=hA(ct.c,.08);
-  let nuc=hA(ct.c,.32);
   if(c.inf&&!c.burnt){
     mem=gn;
-    fill=hA(gn,.13);
-    nuc=hA(gn,.5);
     glow(c.x,c.y,c.r*2.1,gn,.24+.09*Math.sin(G.t*2+c.seed));
   }
-  if(c.burnt){
-    mem='#3a4a52';
-    fill='rgba(40,54,60,.14)';
-    nuc='rgba(70,86,94,.4)';
-  }
+  if(c.burnt) mem='#3a4a52';
   if(c.type==='rare'&&!c.inf){
     glow(c.x,c.y,c.r*2,'#ffd76a',.3);
     ctx.strokeStyle=hA('#ffd76a',.7);
@@ -9926,16 +10244,19 @@ function cell(c){
       ctx.stroke();
     }
   }
-  blob(c.x,c.y,c.r,9,G.t*.8,c.wob,.07);
-  ctx.fillStyle=fill;
-  ctx.fill();
-  ctx.strokeStyle=hA(mem,(c.inf&&!c.burnt)?0.7:0.5);
-  ctx.lineWidth=1.6;
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(c.x+c.r*.18,c.y-c.r*.12,c.r*.34,0,TAU);
-  ctx.fillStyle=nuc;
-  ctx.fill();
+  drawBio(c.x,c.y,c.r,mem,{
+    seed:c.seed||c.wob||1,
+    variant:c.type==='rare'?2:(c.type==='neural'?1:0),
+    nuc:c.type==='neural'?'large':'round',
+    nucCol:c.inf&&!c.burnt?GRN():undefined,
+    gran:c.type==='neural'?10:(c.type==='rare'?24:17),
+    vac:c.type==='rare'?4:1,
+    cilia:c.type==='mucosa'?14:0,
+    spikes:c.inf&&!c.burnt?8:0,
+    lesion:!!(c.inf&&!c.burnt),
+    burnt:!!c.burnt,
+    breath:.014
+  });
   if(c.prog>0&&!c.inf){
     ctx.strokeStyle=hA(gn,.8);
     ctx.lineWidth=2.6;
@@ -9957,22 +10278,7 @@ function enemy(e){
   const t=G.t+e.seed;
   if(e.node){
     glow(e.x,e.y,40,e.c,.5);
-    ctx.save();
-    ctx.translate(e.x,e.y);
-    ctx.rotate(G.t*.6);
-    ctx.beginPath();
-    for(let i=0;i<6;i++){
-      const a=i/6*TAU;
-      i?ctx.lineTo(Math.cos(a)*e.r,Math.sin(a)*e.r)
-       :ctx.moveTo(Math.cos(a)*e.r,Math.sin(a)*e.r);
-    }
-    ctx.closePath();
-    ctx.fillStyle=hA(e.c,.3);
-    ctx.fill();
-    ctx.strokeStyle=e.c;
-    ctx.lineWidth=2;
-    ctx.stroke();
-    ctx.restore();
+    drawBio(e.x,e.y,e.r,e.c,{kind:'node',nuc:'lobed',gran:24,vac:3,seed:e.seed,rot:G.t*.35,breath:.025});
     ctx.strokeStyle=hA(e.c,.9);
     ctx.lineWidth=2.4;
     ctx.beginPath();
@@ -10023,11 +10329,7 @@ function enemy(e){
       ctx.lineTo(Math.cos(a+.3)*e.r*1.9,Math.sin(a+.3)*e.r*1.9);
       ctx.stroke();
     }
-    blob(0,0,e.r*.7,8,t,e.seed,.1);
-    ctx.fillStyle=hA(c,.5);
-    ctx.fill();
-    ctx.strokeStyle=c;
-    ctx.stroke();
+    drawBio(0,0,e.r*.72,c,{kind:'dend',nuc:'large',gran:12,vac:2,seed:e.seed,breath:.025});
   }
   else if(e.tid==='micro'){
     ctx.strokeStyle=c;
@@ -10044,26 +10346,10 @@ function enemy(e){
       );
       ctx.stroke();
     }
-    blob(0,0,e.r*.75,8,t,e.seed,.1);
-    ctx.fillStyle=hA(c,.4);
-    ctx.fill();
-    ctx.strokeStyle=c;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0,0,e.r*.28,0,TAU);
-    ctx.fillStyle='#fff';
-    ctx.fill();
+    drawBio(0,0,e.r*.78,c,{kind:'micro',nuc:'round',cilia:10,gran:14,seed:e.seed,breath:.025});
   }
   else if(e.tid==='neutro'||e.tid==='compl'){
-    for(let i=0;i<3;i++){
-      const a=i/3*TAU+t*.4;
-      blob(Math.cos(a)*e.r*.4,Math.sin(a)*e.r*.4,e.r*.62,7,t+i,e.seed,.1);
-      ctx.fillStyle=hA(c,.4);
-      ctx.fill();
-      ctx.strokeStyle=c;
-      ctx.lineWidth=1.6;
-      ctx.stroke();
-    }
+    drawBio(0,0,e.r,c,{kind:'granulocyte',nuc:'lobed',gran:e.tid==='compl'?22:30,vac:2,seed:e.seed,breath:.022});
     if(e.fuse>0){
       ctx.globalAlpha=.5+.5*Math.sin(G.t*20);
       ctx.fillStyle='#ff4545';
@@ -10074,33 +10360,19 @@ function enemy(e){
     }
   }
   else if(e.tid==='tcell'||e.tid==='nk'){
-    blob(0,0,e.r,9,t,e.seed,.09);
-    ctx.fillStyle=hA(c,.35);
-    ctx.fill();
-    ctx.strokeStyle=c;
-    ctx.lineWidth=2;
-    ctx.stroke();
-    ctx.strokeStyle=hA(c,.9);
-    ctx.lineWidth=1.8;
+    drawBio(0,0,e.r,c,{kind:'lymphocyte',nuc:'large',gran:8,spikes:10,seed:e.seed,breath:.018});
+    ctx.strokeStyle=hA(c,.55);
+    ctx.lineWidth=1.4;
     for(let i=0;i<8;i++){
       const a=i/8*TAU+t*.5;
       ctx.beginPath();
-      ctx.moveTo(Math.cos(a)*e.r,Math.sin(a)*e.r);
-      ctx.lineTo(Math.cos(a)*(e.r+6),Math.sin(a)*(e.r+6));
+      ctx.moveTo(Math.cos(a)*e.r*.96,Math.sin(a)*e.r*.96);
+      ctx.lineTo(Math.cos(a)*(e.r+5),Math.sin(a)*(e.r+5));
       ctx.stroke();
     }
-    ctx.beginPath();
-    ctx.arc(0,0,e.r*.4,0,TAU);
-    ctx.fillStyle=hA(c,.7);
-    ctx.fill();
   }
   else if(e.tid==='bcell'||e.tid==='plasma'){
-    blob(0,0,e.r,8,t,e.seed,.08);
-    ctx.fillStyle=hA(c,.3);
-    ctx.fill();
-    ctx.strokeStyle=c;
-    ctx.lineWidth=1.8;
-    ctx.stroke();
+    drawBio(0,0,e.r,c,{kind:e.tid,nuc:e.tid==='plasma'?'round':'large',gran:e.tid==='plasma'?26:12,vac:e.tid==='plasma'?3:1,seed:e.seed,breath:.018});
     for(let i=0;i<4;i++){
       const a=i/4*TAU+t*.7;
       ctx.beginPath();
@@ -10110,40 +10382,18 @@ function enemy(e){
     }
   }
   else if(e.tid==='eosino'||e.tid==='mast'){
-    blob(0,0,e.r,9,t,e.seed,.08);
-    ctx.fillStyle=hA(c,.3);
-    ctx.fill();
-    ctx.strokeStyle=c;
-    ctx.lineWidth=1.8;
-    ctx.stroke();
-    for(let i=0;i<6;i++){
-      const a=i/6*TAU+e.seed;
-      ctx.beginPath();
-      ctx.arc(Math.cos(a)*e.r*.5,Math.sin(a)*e.r*.5,2.6,0,TAU);
-      ctx.fillStyle=hA(c,.85);
-      ctx.fill();
-    }
+    drawBio(0,0,e.r,c,{kind:e.tid,nuc:'lobed',gran:e.tid==='mast'?34:28,vac:2,seed:e.seed,breath:.02});
   }
   else {
-    blob(0,0,e.r,10,t,e.seed,.13);
-    ctx.fillStyle=hA(c,.32);
-    ctx.fill();
-    ctx.strokeStyle=c;
-    ctx.lineWidth=2;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(e.r*.15,-e.r*.1,e.r*.36,0,TAU);
-    ctx.fillStyle=hA(c,.65);
-    ctx.fill();
-    if(e.tid==='leuko'){
-      for(let i=0;i<5;i++){
-        const a=i/5*TAU+e.seed;
-        ctx.beginPath();
-        ctx.arc(Math.cos(a)*e.r*.55,Math.sin(a)*e.r*.55,1.6,0,TAU);
-        ctx.fillStyle=hA('#8fb4c4',.8);
-        ctx.fill();
-      }
-    }
+    drawBio(0,0,e.r,c,{
+      kind:e.tid||'phagocyte',
+      nuc:e.tid==='macro'||e.tid==='kupffer'?'lobed':'round',
+      gran:e.tid==='kupffer'?28:20,
+      vac:e.tid==='macro'||e.tid==='kupffer'?4:2,
+      spikes:e.tid==='dend'?8:0,
+      seed:e.seed,
+      breath:.024
+    });
   }
   ctx.restore();
   if(e.el){
@@ -10228,36 +10478,27 @@ function boss(b,r){
     ctx.arc(0,0,b.r+26+Math.sin(t*1.6)*5,0,TAU);
     ctx.stroke();
   }
-  blob(0,0,b.r,12,t*.7,b.seed,.09);
-  const g=ctx.createRadialGradient(-b.r*.3,-b.r*.3,b.r*.1,0,0,b.r);
-  g.addColorStop(0,hA(b.c,.75));
-  g.addColorStop(1,hA(b.c,.25));
-  ctx.fillStyle=g;
-  ctx.fill();
-  ctx.strokeStyle=b.c;
-  ctx.lineWidth=3;
-  ctx.stroke();
-  ctx.strokeStyle=hA(b.c,.9);
-  ctx.lineWidth=2.6;
+  drawBio(0,0,b.r,b.c,{
+    kind:'boss-'+(b.id||'core'),
+    nuc:'lobed',
+    gran:38,
+    vac:7,
+    irregular:.09,
+    lesion:true,
+    seed:b.seed,
+    breath:.026
+  });
   for(let i=0;i<10;i++){
-    const a=i/10*TAU+t*.3;
+    const a=i/10*TAU+t*.12;
+    const br=3+((i*7)%4);
     ctx.beginPath();
-    ctx.moveTo(Math.cos(a)*b.r,Math.sin(a)*b.r);
-    ctx.lineTo(Math.cos(a)*(b.r+13),Math.sin(a)*(b.r+13));
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(Math.cos(a)*(b.r+13),Math.sin(a)*(b.r+13),3,0,TAU);
-    ctx.fillStyle=b.c;
+    ctx.arc(Math.cos(a)*b.r*.96,Math.sin(a)*b.r*.96,br,0,TAU);
+    ctx.fillStyle=hA(b.c,.22);
     ctx.fill();
+    ctx.strokeStyle=hA(b.c,.42);
+    ctx.lineWidth=1.4;
+    ctx.stroke();
   }
-  ctx.beginPath();
-  ctx.arc(0,0,b.r*.4,0,TAU);
-  ctx.fillStyle=hA('#ffffff',.5);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(0,0,b.r*.2,0,TAU);
-  ctx.fillStyle=b.c;
-  ctx.fill();
   ctx.restore();
   const sh=(b.id==='mucosaBoss'&&b.shield)||
     (b.id==='nodule'&&b.core&&!b.core.dead)||
@@ -10626,7 +10867,10 @@ function syncHUD(force){
     if(r.boss.id==='mucosaBoss'&&r.boss.shield) sh=IC.shield+'黏液護盾 -30%';
     if(r.boss.id==='nodule'&&r.boss.core&&!r.boss.core.dead) sh=IC.shield+'核心減傷 -50%';
     if(r.boss.id==='brainGuard'&&r.ens.some(e=>e.node&&!e.dead)) sh=IC.shield+'大腦屏障 -40%';
-    st('bsh',sh);
+    if(HC.bsh!==sh){
+      HC.bsh=sh;
+      $('bsh').innerHTML=sh;
+    }
   } else bb.classList.remove('show');
   const pg=$('purge');
   if(r.purge!==null){
