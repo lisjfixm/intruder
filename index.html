@@ -2916,6 +2916,111 @@ body.nofx .bar .fl::after{animation:none}
 #htr{right:max(13px,env(safe-area-inset-right))}
 #hbl{left:max(13px,env(safe-area-inset-left));bottom:max(15px,env(safe-area-inset-bottom))}
 #mmw{right:max(13px,env(safe-area-inset-right))}
+
+/* ════════ 手機打斷減量：教學氣泡／覆層層級／底部抽屜 ════════ */
+.ov{z-index:40}
+#coach{
+  position:absolute;
+  left:50%;
+  bottom:calc(104px + env(safe-area-inset-bottom));
+  transform:translateX(-50%) translateY(10px);
+  width:min(92vw,430px);
+  display:grid;
+  grid-template-columns:1fr 34px;
+  gap:4px 8px;
+  align-items:start;
+  padding:12px 12px 8px 14px;
+  border:1px solid rgba(160,93,255,.45);
+  border-radius:15px;
+  background:linear-gradient(120deg,rgba(22,15,38,.97),rgba(7,17,25,.97));
+  box-shadow:0 12px 34px rgba(0,0,0,.55);
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:opacity .2s,transform .2s,visibility .2s;
+  z-index:29;
+}
+#coach.show{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+  transform:translateX(-50%) translateY(0);
+}
+#coach-tx{
+  grid-column:1;
+  font-size:.8rem;
+  line-height:1.65;
+  color:var(--tx);
+}
+#coach-ic{display:none}
+#coach-tx b{color:var(--cy)}
+#coach-x{
+  grid-column:2;grid-row:1;
+  width:34px;height:34px;
+  display:grid;place-items:center;
+  border:1px solid rgba(140,220,255,.22);
+  border-radius:9px;
+  background:rgba(10,22,30,.7);
+  color:var(--dim);
+}
+#coach-x svg{width:16px;height:16px}
+#coach-skip{
+  grid-column:1/-1;
+  justify-self:end;
+  min-height:34px;
+  padding:4px 8px;
+  border:0;
+  background:none;
+  color:var(--faint);
+  font-size:.68rem;
+  letter-spacing:.08em;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+body.touch #coach{bottom:calc(246px + env(safe-area-inset-bottom))}
+@media(max-width:560px){
+  /* 核心決策覆層：單手底部抽屜 */
+  .ov{align-items:flex-end;padding:0}
+  .ov .ob{
+    width:100%;
+    max-width:100%;
+    max-height:92dvh;
+    border-radius:22px 22px 0 0;
+    padding:18px 16px calc(20px + env(safe-area-inset-bottom));
+    border-left:0;border-right:0;border-bottom:0;
+  }
+  #ov-mut .cards,#ov-route .cards{
+    flex-direction:column;
+    align-items:stretch;
+    gap:10px;
+  }
+  #ov-mut .mcard,#ov-route .rcard{
+    width:100%;
+    max-width:none;
+    margin:0;
+  }
+  #ov-mut .mcard{padding:12px 14px 11px}
+  #ov-mut .mcard .mi{width:32px;height:32px;margin-bottom:5px}
+  #ov-mut .mcard h3{font-size:.98rem;margin-bottom:1px}
+  #ov-mut .mcard .ra{margin-bottom:5px}
+  #ov-mut .mcard .ef{line-height:1.55}
+  #ov-mut .mcard .cs{margin-top:3px;line-height:1.5}
+  #ov-mut .mcard .sy{margin-top:6px}
+  #mown{margin-top:10px;font-size:.66rem;line-height:1.5}
+  #mhint{font-size:.64rem;line-height:1.5}
+  #ov-event .eo{min-height:58px;text-align:left}
+  .ov .btn{min-height:50px}
+  #mutbox,#routebox,#evbox{padding:0}
+  /* 結算頁同樣貼底、保留安全區 */
+  .scr .in{
+    max-height:100dvh;
+    border-radius:18px 18px 0 0;
+    padding-bottom:calc(22px + env(safe-area-inset-bottom));
+  }
+  /* 器官簡報手機縮減視覺重量 */
+  #ocard{padding:22px 20px calc(24px + env(safe-area-inset-bottom))}
+  #oq{font-size:.84rem;line-height:1.7}
+}
 </style>
 </head>
 <body data-state="title">
@@ -3391,6 +3496,15 @@ body.nofx .bar .fl::after{animation:none}
 
 <div id="toasts"></div>
 
+<div id="coach" class="pn" role="status" aria-live="polite">
+  <div id="coach-ic"></div>
+  <div id="coach-tx"></div>
+  <button id="coach-x" class="coach-btn" aria-label="關閉提示">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <button id="coach-skip" class="coach-btn">略過教學</button>
+</div>
+
 <div id="touch">
   <div id="joy"><div id="stick"></div></div>
   <div id="tb2">
@@ -3490,6 +3604,7 @@ const SV = {
         best:{}
       },
       ach:[],
+      seenTips:[],
       firstReset:false,
       daily:null,
       dailyTop:[]
@@ -3507,6 +3622,10 @@ const SV = {
       sv.font=cl(+sv.font||16,14,22);
       if(!['easy','normal','hard'].includes(sv.diff)) sv.diff='normal';
       for(const bk of ['muted','shake','hints','cb','hc','dd','fx']) sv[bk]=!!sv[bk];
+      if(!Array.isArray(this.d.seenTips)){
+        // 舊玩家更新後不再重看新手提示
+        this.d.seenTips=(this.d.st&&this.d.st.runs>0)?['m1','m2','m3','m4','m5']:[];
+      }
     }catch(e){
       this.d=this.def();
     }
@@ -5528,6 +5647,11 @@ function setS(s){
   document.body.dataset.state=s;
   for(const k in SCR) $(SCR[k]).classList.toggle('on',k===s);
   for(const k in OVS) $(OVS[k]).classList.toggle('on',k===s);
+  if(['mut','route','event','build','pause','organ'].includes(s)){
+    const tb=$('toasts');
+    if(tb) tb.innerHTML='';
+    if(typeof Coach!=='undefined'){ Coach.q.length=0; const ce=$('coach'); if(ce) ce.classList.remove('show'); Coach.cur=null; }
+  }
   const inRun=G.r&&['game','pause','build','mut','route','event','organ'].includes(s);
   $('hud').classList.toggle('show',!!inRun);
   $('touch').classList.toggle('show',s==='game');
@@ -5573,9 +5697,16 @@ function fadeTo(fn){
     }
   },270);
 }
+const toastLast={};
 function toast(h,c='',d=3200){
   const b=$('toasts');
-  if(b.children.length>=4) b.removeChild(b.firstChild);
+  if(!b) return;
+  // 同文案短時間內合併，避免連續洗版
+  const key=String(h).replace(/<[^>]+>/g,'').slice(0,48);
+  const now=performance.now();
+  if(toastLast[key]&&now-toastLast[key]<1400) return;
+  toastLast[key]=now;
+  while(b.children.length>=3) b.removeChild(b.firstChild);
   const t=document.createElement('div');
   t.className='toast '+c;
   t.innerHTML=h;
@@ -5592,8 +5723,12 @@ function grant(id){
   SV.save();
   const a=ACHS.find(x=>x.id===id);
   if(G.r) G.r.newAch.push(id);
-  toast(`${IC.trophy}<b>${a?a.n:id}</b> · 基因片段 +10`,'gold',4200);
-  AU.sfx('legend');
+  // 戰鬥/局內流程不跳成就通知：統一於結算頁展示，成就頁亦可回看
+  const silent=!!(G.r&&!['results','title','codex','tree'].includes(G.s));
+  if(!silent){
+    toast(`${IC.trophy}<b>${a?a.n:id}</b> · 基因片段 +10`,'gold',4200);
+    AU.sfx('legend');
+  }
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -6575,6 +6710,8 @@ function offerMut(after){
   G.afterMut=after;
   G.refreshed=false;
   G.offer=roll(r);
+  if(r.tut){ r.tut.m5=1; if(!SV.d.seenTips.includes('m5')) SV.d.seenTips.push('m5'); }
+  Coach.q.length=0; coachClose();
   renderMut();
   setS('mut');
   AU.sfx('mut');
@@ -6814,7 +6951,8 @@ function showOrgan(i,cb){
   G.organCb=cb;
   setS('organ');
   clearTimeout(G.organT);
-  G.organT=setTimeout(advOrgan,3600);
+  const organWait=matchMedia('(max-width:700px),(pointer:coarse)').matches?2200:3600;
+  G.organT=setTimeout(advOrgan,organWait);
 }
 function advOrgan(){
   if(G.s!=='organ') return;
@@ -8908,29 +9046,82 @@ function bossAI(dt){
       break;
   }
 }
+const Coach={q:[],cur:null,t:null};
+function coachTip(id,html,d=5200){
+  if(!SV.d.set.hints) return;
+  if(SV.d.seenTips.includes(id)||Coach.cur===id||Coach.q.some(x=>x.id===id)) return;
+  Coach.q.push({id,html,d});
+  if(!Coach.cur) coachNext();
+}
+function coachNext(){
+  clearTimeout(Coach.t);
+  const el=$('coach');
+  if(!el) return;
+  const item=Coach.q.shift();
+  if(!item){
+    Coach.cur=null;
+    el.classList.remove('show');
+    return;
+  }
+  Coach.cur=item.id;
+  if(!SV.d.seenTips.includes(item.id)){
+    SV.d.seenTips.push(item.id);
+    SV.save();
+  }
+  $('coach-tx').innerHTML=item.html;
+  el.classList.add('show');
+  Coach.t=setTimeout(coachClose,item.d);
+}
+function coachClose(){
+  clearTimeout(Coach.t);
+  const el=$('coach');
+  if(el) el.classList.remove('show');
+  Coach.cur=null;
+  setTimeout(()=>{ if(!Coach.cur) coachNext(); },260);
+}
+function coachSkipAll(){
+  SV.d.set.hints=false;
+  SV.save();
+  Coach.q=[];
+  clearTimeout(Coach.t);
+  const el=$('coach');
+  if(el) el.classList.remove('show');
+  Coach.cur=null;
+}
 function tutorial(){
   const r=G.r;
-  if(!SV.d.set.hints||r.oi>0||r.cycle) return;
+  if(!SV.d.set.hints||r.oi>0||r.cycle||G.s!=='game') return;
+  const touch=document.body.classList.contains('touch');
   const t=r.tut;
   if(!t.m1&&r.time>1){
     t.m1=1;
-    toast('<b>移動</b>：WASD / 方向鍵（觸控：左側搖桿）','tut',4600);
+    coachTip('m1',touch
+      ? '<b>移動</b>：拖曳左側搖桿移動'
+      : '<b>移動</b>：WASD / 方向鍵');
   }
   if(!t.m2&&r.time>4){
     t.m2=1;
-    toast('靠近細胞，按住 <b>E / 左鍵</b> 感染 — 取得養分','tut',5400);
+    coachTip('m2',touch
+      ? '靠近細胞，按住右下<b>感染</b>鈕取得養分'
+      : '靠近細胞，按住 <b>E / 左鍵</b> 感染 — 取得養分',5800);
   }
   if(!t.m3&&r.nut>=5&&t.exposed){
     t.m3=1;
-    toast('按 <b>Q</b> 複製子代 — 自動感染並產出養分（暴露 +5）','tut',5200);
+    coachTip('m3',touch
+      ? '養分足夠時按<b>複製</b>產生子代（暴露 +5）'
+      : '按 <b>Q</b> 複製子代 — 自動感染並產出養分（暴露 +5）',5600);
   }
   if(!t.m4&&r.exp>=30){
     t.m4=1;
-    toast('暴露上升！按住 <b>Shift</b> 潛伏：暴露 -8/秒、回復完整度、視野減半','tut',6000);
+    coachTip('m4',touch
+      ? '暴露偏高時按<b>潛伏</b>降溫，並回復完整度'
+      : '暴露上升！按住 <b>Shift</b> 潛伏：暴露 -8/秒、回復完整度、視野減半',6200);
   }
   if(!t.m5&&r.mut>=3){
     t.m5=1;
-    toast('突變點足夠！按 <b>Tab</b> 進行<b>三選一突變</b>','tut',5600);
+    coachTip('m5',touch
+      ? '突變點足夠，按<b>突變</b>鈕進行三選一'
+      : '突變點足夠！按 <b>Tab</b> 進行<b>三選一突變</b>',5800);
   }
 }
 
@@ -10676,6 +10867,8 @@ function wire(){
   });
   click('rtitle',toTitle);
   $('ov-organ').addEventListener('click',advOrgan);
+  click('coach-x',coachClose);
+  click('coach-skip',coachSkipAll);
   $('sv').addEventListener('input',e=>{
     SV.d.set.vol=cl(+e.target.value,0,100);
     AU.init();
