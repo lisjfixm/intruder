@@ -3047,6 +3047,789 @@ canvas#game,#touch,#joy,.tb{
   -webkit-user-select:none;
   -webkit-touch-callout:none;
 }
+
+/* ════════════════════════════════════════════════════════════
+   第七輪 UI 設計系統：顯微磨砂 / 有機圓角 / 克制生物光
+   只改呈現層；所有 id、data-k、事件與資料節點保留。
+   ════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#041116;
+  --bg2:#071b23;
+  --p:rgba(8,25,32,.76);
+  --p2:rgba(9,29,37,.94);
+  --ln:rgba(164,224,219,.14);
+  --ln2:rgba(151,218,211,.28);
+  --ink:#edf8f6;
+  --dim:#a9c4c5;
+  --faint:#718d91;
+  --cy:#78d9d1;
+  --te:#55b8a8;
+  --bl:#83a9e6;
+  --mg:#e579b1;
+  --pk:#efafd1;
+  --vi:#b79ce8;
+  --gr:#70dba4;
+  --am:#e4c36d;
+  --go:#e8cf82;
+  --or:#e89a68;
+  --rd:#e87575;
+  --r-lg:22px;
+  --r-md:17px;
+  --r-sm:12px;
+  --shadow-soft:0 14px 38px rgba(0,0,0,.28);
+  --shadow-inset:inset 0 1px 0 rgba(255,255,255,.045);
+}
+body{
+  background:
+    radial-gradient(ellipse at 50% -10%,rgba(42,116,112,.16),transparent 46%),
+    radial-gradient(ellipse at 88% 108%,rgba(112,72,132,.12),transparent 42%),
+    var(--bg);
+}
+#vig{
+  background:radial-gradient(ellipse at 50% 47%,transparent 58%,rgba(2,9,13,.38) 88%,rgba(1,6,9,.68));
+}
+#scan{opacity:.28}
+
+.pn,.ob,.strain,.mode,.rcard,.mcard,.toast,#td,#coach{
+  clip-path:none!important;
+  border-radius:var(--r-md);
+  border-color:var(--ln);
+  background:
+    linear-gradient(180deg,rgba(14,36,44,.76),rgba(6,20,28,.88));
+  box-shadow:var(--shadow-soft),var(--shadow-inset);
+  backdrop-filter:blur(18px) saturate(1.08);
+  -webkit-backdrop-filter:blur(18px) saturate(1.08);
+}
+.pn::before,.pn::after{display:none!important}
+.btn,.ib,.tab,.tb,.eo,select,.sw,.occ,.otag,.mc{
+  clip-path:none!important;
+  border-radius:var(--r-sm);
+}
+.btn{
+  letter-spacing:.05em;
+  border-color:rgba(164,224,219,.2);
+  background:linear-gradient(180deg,rgba(31,70,76,.42),rgba(12,34,43,.62));
+  box-shadow:0 8px 22px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.05);
+  transition:transform .16s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease;
+}
+.btn::after{display:none}
+.btn:hover{
+  transform:translateY(-1px);
+  border-color:rgba(120,217,209,.48);
+  box-shadow:0 10px 26px rgba(0,0,0,.22),0 0 18px rgba(120,217,209,.1);
+}
+.btn.pr{
+  border-color:rgba(239,175,209,.48);
+  background:linear-gradient(135deg,rgba(190,78,132,.72),rgba(126,78,158,.68));
+  box-shadow:0 12px 30px rgba(126,54,105,.28),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.btn.pr:hover{
+  border-color:rgba(255,205,229,.72);
+  box-shadow:0 14px 34px rgba(126,54,105,.34),0 0 22px rgba(229,121,177,.16);
+}
+.btn.gh{
+  background:rgba(8,25,32,.54);
+  border-color:var(--ln);
+}
+.btn.dg{
+  border-color:rgba(232,117,117,.34);
+  background:linear-gradient(135deg,rgba(126,52,52,.48),rgba(92,48,34,.42));
+}
+.btn .en,.ot .en,#tmeta{display:none!important}
+.tg{letter-spacing:.14em}
+
+/* 頂欄與返回 */
+#top{
+  height:calc(52px + env(safe-area-inset-top));
+  padding-top:env(safe-area-inset-top);
+  background:linear-gradient(180deg,rgba(3,13,18,.82),rgba(3,13,18,.28) 78%,transparent);
+}
+#logo{
+  letter-spacing:.16em;
+  font-size:.78rem;
+}
+#logo svg{filter:drop-shadow(0 0 7px rgba(229,121,177,.42))}
+.ib{
+  min-height:38px;
+  border-color:var(--ln);
+  background:rgba(8,25,32,.62);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+#goback{display:none}
+body:not([data-state="title"]) #logo{display:none}
+body[data-state="modes"] #goback,
+body[data-state="strain"] #goback,
+body[data-state="tree"] #goback,
+body[data-state="codex"] #goback,
+body[data-state="results"] #goback{display:inline-flex}
+
+/* 標題頁 */
+#tw{
+  width:min(430px,94vw);
+  padding-top:calc(62px + env(safe-area-inset-top));
+}
+#emb{
+  width:84px;
+  height:84px;
+  filter:drop-shadow(0 12px 26px rgba(229,121,177,.24));
+}
+#tzh{
+  font-size:clamp(2.75rem,13vw,4.25rem);
+  line-height:1.04;
+  letter-spacing:.08em;
+  background:linear-gradient(135deg,#f5c4dd 4%,#e579b1 46%,#b79ce8 74%,#8fdcd5 104%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  filter:none;
+  animation:none;
+}
+#ten{
+  margin-top:8px;
+  font-size:.68rem;
+  letter-spacing:.46em;
+  color:var(--cy);
+  text-shadow:none;
+}
+#ttag{
+  max-width:330px;
+  margin-top:14px;
+  font-size:.84rem;
+  line-height:1.8;
+  color:#b7cccd;
+}
+#ttag b{color:var(--pk)}
+#tmenu{
+  width:min(348px,100%);
+  margin-top:22px;
+  gap:10px;
+}
+#tmenu>.btn.pr{
+  min-height:56px;
+  border-radius:18px;
+  font-size:1.1rem;
+}
+.t-sub{gap:9px}
+#tmenu .t-sub .btn{
+  min-height:76px;
+  border-radius:16px;
+  background:linear-gradient(180deg,rgba(17,43,51,.62),rgba(7,23,30,.72));
+}
+#tmenu .t-sub .btn svg{
+  width:22px;
+  height:22px;
+  color:var(--cy);
+}
+#tstats{
+  margin-top:16px;
+  padding:9px 6px;
+  border:1px solid var(--ln);
+  border-radius:16px;
+  background:rgba(7,23,30,.48);
+  backdrop-filter:blur(12px);
+}
+#tstats .ts{
+  border-right-color:rgba(164,224,219,.1);
+  padding:2px 10px;
+}
+#tstats .tv{font-size:1.02rem;color:var(--cy)}
+#tstats .ts.g .tv{color:var(--go)}
+#tstats .tl2{margin-top:3px;font-size:.56rem;letter-spacing:.08em}
+#tfoot{
+  width:min(348px,100%);
+  margin-top:12px;
+  font-size:.68rem;
+  text-align:left;
+}
+#tfoot summary{
+  padding:8px 12px;
+  text-align:center;
+  color:var(--faint);
+  list-style:none;
+  cursor:pointer;
+  border-radius:999px;
+}
+#tfoot summary::-webkit-details-marker{display:none}
+#tfoot[open] summary{color:var(--cy)}
+.tfoot-body{
+  margin-top:7px;
+  padding:12px 14px;
+  border:1px solid var(--ln);
+  border-radius:15px;
+  background:rgba(6,20,27,.58);
+  line-height:1.78;
+}
+.tfoot-body p+p{margin-top:8px}
+
+/* 子頁與卡片 */
+.scr .in{
+  width:min(1060px,96vw);
+  padding:calc(72px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+}
+.ot{
+  letter-spacing:.07em;
+  font-size:1.34rem;
+}
+.cards{margin-top:16px;gap:12px}
+.strain,.mode,.rcard,.mcard{
+  border-radius:19px;
+  transition:transform .18s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.strain:hover,.mode:hover,.rcard:hover,.mcard:hover{
+  transform:translateY(-2px);
+  box-shadow:var(--shadow-soft),0 0 20px rgba(120,217,209,.08);
+}
+.strain.sel,.mode.sel{
+  border-color:rgba(229,121,177,.52);
+  box-shadow:inset 0 0 0 1px rgba(229,121,177,.12),0 14px 34px rgba(0,0,0,.26);
+  outline:none;
+}
+.strain .se,.mode .me2,.rcard .re{
+  letter-spacing:.12em;
+  color:var(--faint);
+}
+.bar{
+  border-radius:999px;
+  border-color:rgba(164,224,219,.12);
+  background:rgba(255,255,255,.075);
+}
+.bar .fl{border-radius:999px}
+.bar .fl::after{display:none}
+.strain .mb{border-radius:999px;border:0;background:rgba(255,255,255,.08)}
+.strain .mf{border-radius:999px}
+.tab{
+  border-radius:999px;
+  border-color:var(--ln);
+  background:rgba(8,25,32,.5);
+  letter-spacing:.04em;
+}
+.tab.on{
+  border-color:rgba(120,217,209,.46);
+  background:rgba(55,132,128,.3);
+  box-shadow:inset 0 1px rgba(255,255,255,.06);
+}
+#tabs{
+  gap:7px;
+  padding:4px;
+  border-radius:16px;
+  background:rgba(5,18,25,.42);
+  border:1px solid rgba(164,224,219,.08);
+}
+
+/* 設定、開關、表單 */
+.set{
+  padding:13px 0;
+  border-bottom-color:rgba(164,224,219,.09);
+}
+.set .sl{color:#c6dcda;font-size:.84rem}
+.set .sl small{margin-top:3px;font-size:.64rem;color:var(--faint)}
+select{
+  border-radius:12px;
+  border-color:var(--ln2);
+  background:rgba(5,18,25,.86);
+  padding:9px 12px;
+}
+input[type=range]{
+  height:6px;
+  border-radius:999px;
+  background:linear-gradient(90deg,rgba(85,184,168,.72),rgba(131,169,230,.72));
+}
+input[type=range]::-webkit-slider-thumb{
+  width:19px;height:19px;border-radius:50%;transform:none;
+  background:#d9fffa;border:3px solid #12323a;
+  box-shadow:0 3px 12px rgba(0,0,0,.38),0 0 12px rgba(120,217,209,.35);
+}
+input[type=range]::-moz-range-thumb{
+  width:15px;height:15px;border-radius:50%;transform:none;
+  background:#d9fffa;border:3px solid #12323a;
+}
+.sw{
+  width:49px;height:29px;
+  border-radius:999px;
+  border:1px solid rgba(164,224,219,.2);
+  background:rgba(255,255,255,.08);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.28);
+}
+.sw::after{
+  top:3px;left:3px;
+  width:21px;height:21px;
+  border-radius:50%;
+  background:#8ba5a8;
+  clip-path:none;
+  box-shadow:0 2px 7px rgba(0,0,0,.3);
+}
+.sw.on{
+  border-color:rgba(112,219,164,.42);
+  background:rgba(64,158,126,.32);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.2);
+}
+.sw.on::after{
+  left:24px;
+  background:var(--gr);
+  box-shadow:0 0 12px rgba(112,219,164,.38);
+}
+#pkeys{line-height:1.85;color:var(--faint)}
+
+/* 彈窗與底部抽屜 */
+.ov{background:rgba(2,9,13,.68);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.ov .ob{border-radius:var(--r-lg)}
+.eo{
+  text-align:left;
+  border:1px solid var(--ln);
+  background:rgba(9,28,36,.58);
+  padding:13px 14px;
+  margin-top:9px;
+}
+.eo:hover{border-color:rgba(120,217,209,.42);background:rgba(16,43,51,.7)}
+.occ{
+  border-radius:999px;
+  padding:3px 9px;
+  font-size:.66rem;
+}
+.otag{
+  border-radius:999px;
+  padding:4px 10px;
+}
+#evi{
+  width:62px;height:62px;margin:4px auto 10px;
+  display:grid;place-items:center;
+  border-radius:50%;
+  background:rgba(183,156,232,.1);
+  border:1px solid rgba(183,156,232,.24);
+}
+#evi svg{width:31px;height:31px}
+#evn{letter-spacing:.06em}
+#evd{line-height:1.78;color:var(--dim)}
+
+/* 稀有度用左側色條，而非整框強發光 */
+.mcard.c{border-left:3px solid rgba(112,219,164,.55)}
+.mcard.r{border-left:3px solid rgba(183,156,232,.72)}
+.mcard.l{border-left:3px solid rgba(228,195,109,.78)}
+.mcard.c:hover,.mcard.r:hover,.mcard.l:hover{box-shadow:var(--shadow-soft),inset 0 1px rgba(255,255,255,.05)}
+.mcard .nu{
+  border-radius:11px;
+  background:rgba(255,255,255,.055);
+  border-color:var(--ln);
+}
+
+@media(max-width:900px){
+  #top{height:calc(46px + env(safe-area-inset-top))}
+  .ib{min-height:36px;height:36px;padding:0 10px}
+  .ib svg{width:17px;height:17px}
+  #mute #mt,#gear .ib-tx,#pausebtn .ib-tx,#bbuild .ib-tx{display:none}
+  #goback .ib-tx{display:none}
+  #goback{width:36px;padding:0}
+
+  .scr .in{
+    width:100%;
+    max-width:560px;
+    padding:calc(60px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));
+  }
+  .ot{font-size:1.22rem}
+  .foot{
+    position:sticky;
+    bottom:0;
+    z-index:4;
+    margin:18px -4px 0;
+    padding:12px 4px calc(2px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,transparent,rgba(4,15,21,.92) 28%);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+  }
+  .foot .btn{min-height:48px}
+
+  /* 戰鬥 HUD：少量輕量資訊群 */
+  #htl,#htr{
+    top:calc(48px + env(safe-area-inset-top));
+    width:calc(50vw - 14px);
+    padding:8px 9px;
+    border-radius:15px;
+    background:linear-gradient(180deg,rgba(10,30,38,.6),rgba(5,18,25,.46));
+    border-color:rgba(164,224,219,.12);
+    box-shadow:0 8px 22px rgba(0,0,0,.16);
+  }
+  #htl{left:7px}
+  #htr{right:7px}
+  .hl{margin-bottom:4px;gap:5px}
+  .hl .zh{font-size:.61rem;letter-spacing:.035em;color:#b9d1d1}
+  .hl .v{font-size:.72rem}
+  #hud .tg{display:none}
+  .bar{height:6px}
+  .sb{margin-top:5px}
+  #est{font-size:.56rem;letter-spacing:.03em}
+  #dbf{margin-top:5px;gap:4px}
+  .db{padding:2px 7px;font-size:.55rem;border-radius:999px}
+
+  #obj{
+    top:calc(116px + env(safe-area-inset-top));
+    max-width:calc(100vw - 28px);
+    min-width:0;
+    padding:6px 12px;
+    border-radius:999px;
+    background:rgba(6,20,27,.5);
+    border-color:rgba(164,224,219,.11);
+  }
+  #ojt{font-size:.71rem}
+  #ojs{font-size:.59rem}
+  #ojb{height:3px;margin-top:5px}
+
+  #combo{
+    top:calc(188px + env(safe-area-inset-top));
+    border-radius:999px;
+    padding:4px 12px;
+    background:rgba(43,33,14,.62);
+    border-color:rgba(228,195,109,.32);
+  }
+  #bb2{
+    top:calc(226px + env(safe-area-inset-top));
+    width:calc(100vw - 28px);
+    max-width:430px;
+    padding:8px 12px;
+    border-radius:15px;
+  }
+  #bb2 .bar{height:7px}
+  #purge{
+    top:calc(278px + env(safe-area-inset-top));
+    border-radius:999px;
+    padding:6px 15px;
+  }
+
+  body.touch #hbl{
+    top:calc(158px + env(safe-area-inset-top));
+    left:7px;
+    width:auto;
+    max-width:calc(100vw - 102px);
+    padding:0;
+    display:flex;
+    flex-wrap:wrap;
+    gap:5px;
+    background:none;
+    border:0;
+    box-shadow:none;
+    backdrop-filter:none;
+  }
+  #hbl .rr{
+    margin:0;
+    padding:5px 8px;
+    gap:5px;
+    border-radius:999px;
+    background:rgba(7,23,30,.58);
+    border:1px solid rgba(164,224,219,.11);
+    backdrop-filter:blur(10px);
+  }
+  #hbl .rr svg{width:13px;height:13px}
+  #hbl .rn{font-size:.56rem;letter-spacing:0}
+  #hbl .rv{font-size:.78rem}
+  #nr .bar{width:38px;height:5px}
+  body.touch #nr .kc{display:none}
+
+  #hoff{
+    top:calc(194px + env(safe-area-inset-top));
+    left:7px;
+    transform:none;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    padding:4px 9px;
+    border-radius:999px;
+    background:rgba(7,23,30,.52);
+    border-color:rgba(164,224,219,.1);
+  }
+  #hoff #op{flex-direction:row;margin:0;gap:4px}
+  #hoff .pip{width:7px;height:7px}
+  #hoff #ot{margin:0;font-size:.58rem}
+
+  body.touch #mmw{
+    top:calc(154px + env(safe-area-inset-top));
+    right:7px;
+    padding:5px;
+    border-radius:14px;
+    opacity:.76;
+    background:rgba(6,20,27,.44);
+  }
+  #mm{width:72px;height:48px}
+  #mml{display:none}
+
+  body.touch #toasts{bottom:calc(178px + env(safe-area-inset-bottom));max-width:92vw}
+  body.touch #coach{
+    bottom:calc(182px + env(safe-area-inset-bottom));
+    border-radius:18px;
+    padding:13px 14px 9px;
+    background:rgba(12,28,35,.95);
+    border-color:rgba(183,156,232,.28);
+  }
+
+  /* 觸控：左下搖桿、右下主動作與技能群 */
+  body.touch #joy{
+    width:104px;height:104px;
+    left:max(18px,env(safe-area-inset-left));
+    bottom:calc(28px + env(safe-area-inset-bottom));
+    border-color:rgba(164,224,219,.17);
+    background:radial-gradient(circle,rgba(120,217,209,.08),rgba(5,18,25,.52));
+    box-shadow:inset 0 0 26px rgba(0,0,0,.28);
+  }
+  body.touch #stick{
+    width:44px;height:44px;
+    background:radial-gradient(circle at 35% 30%,rgba(214,255,249,.72),rgba(85,184,168,.42));
+    border-color:rgba(220,255,250,.34);
+    box-shadow:0 7px 18px rgba(0,0,0,.3);
+  }
+  body.touch #tb2{
+    right:max(10px,env(safe-area-inset-right));
+    bottom:calc(18px + env(safe-area-inset-bottom));
+    grid-template-columns:repeat(4,47px);
+    grid-template-rows:47px 47px 32px;
+    grid-template-areas:
+      "mark rep dash inf"
+      "lurk heal ult inf"
+      "mut pause . inf";
+    gap:7px;
+    align-items:center;
+    justify-items:center;
+  }
+  #tmark{grid-area:mark}
+  #trep{grid-area:rep}
+  #tdash{grid-area:dash}
+  #tlurk{grid-area:lurk}
+  #theal{grid-area:heal}
+  #tult{grid-area:ult}
+  #tmut{grid-area:mut}
+  #tpause{grid-area:pause}
+  #tinf{grid-area:inf}
+  body.touch .tb{
+    width:47px;height:47px;
+    gap:1px;
+    border-radius:50%;
+    border-color:rgba(164,224,219,.17);
+    background:radial-gradient(circle at 35% 28%,rgba(25,55,64,.74),rgba(6,20,27,.8));
+    color:#a9c4c5;
+    box-shadow:0 8px 18px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.05);
+    backdrop-filter:blur(10px);
+  }
+  body.touch .tb svg{width:18px;height:18px;color:#9fd8d2}
+  body.touch .tb span{font-size:.51rem;line-height:1;letter-spacing:.02em}
+  body.touch .tb.big{
+    width:62px;height:62px;
+    border-color:rgba(239,175,209,.42);
+    background:radial-gradient(circle at 35% 28%,rgba(132,58,96,.76),rgba(48,18,35,.84));
+    box-shadow:0 11px 25px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.1);
+  }
+  body.touch .tb.big svg{width:23px;height:23px;color:#f5c7df}
+  body.touch .tb.big span{font-size:.58rem}
+  body.touch .tb.sys{
+    width:47px;height:30px;
+    flex-direction:row;
+    gap:4px;
+    border-radius:11px;
+    background:rgba(7,23,30,.64);
+  }
+  body.touch .tb.sys svg{width:13px;height:13px}
+  body.touch .tb.sys span{font-size:.53rem}
+  .tb.press,.tb:active{
+    background:rgba(74,158,148,.42);
+    border-color:rgba(160,235,224,.55);
+  }
+  .tb.on{
+    border-color:rgba(112,219,164,.58);
+    box-shadow:0 0 0 1px rgba(112,219,164,.12),0 8px 20px rgba(0,0,0,.24);
+  }
+
+  /* 選擇卡片：手機改緊湊橫向層級 */
+  .cards{gap:10px;margin-top:14px}
+  .strain,.mode,.rcard,.mcard{padding:14px}
+  .strain{
+    display:grid;
+    grid-template-columns:50px 1fr auto;
+    column-gap:12px;
+    row-gap:3px;
+    text-align:left;
+    align-items:center;
+  }
+  .strain svg.vir{grid-column:1;grid-row:1/3;width:47px!important;height:47px!important;margin:0}
+  .strain h3{grid-column:2;grid-row:1}
+  .strain .se{grid-column:2;grid-row:2;margin:0}
+  .strain .st{grid-column:3;grid-row:1/3;margin:0;align-self:center}
+  .strain .tr2{grid-column:1/-1;margin-top:8px;min-height:0!important;-webkit-line-clamp:2}
+  .strain .mt{grid-column:1/-1;margin-top:8px}
+  .mode{
+    display:grid;
+    grid-template-columns:38px 1fr;
+    column-gap:11px;
+    align-items:center;
+  }
+  .mode>svg{grid-row:1/3;margin:0}
+  .mode h3{grid-column:2}
+  .mode .me2{grid-column:2}
+  .mode p,.mode .rw,.mode>div[style]{grid-column:1/-1}
+
+  #ov-mut .mcard{
+    display:grid;
+    grid-template-columns:38px 1fr 30px;
+    grid-template-areas:
+      "icon title key"
+      "icon rare key"
+      "desc desc desc"
+      "cost cost cost"
+      "syn syn syn";
+    column-gap:11px;
+    row-gap:3px;
+    padding:13px 14px;
+  }
+  #ov-mut .mcard .mi{grid-area:icon;width:38px!important;height:38px!important;margin:0!important}
+  #ov-mut .mcard .mi svg{width:25px;height:25px}
+  #ov-mut .mcard h3{grid-area:title;margin:0!important;font-size:1rem}
+  #ov-mut .mcard .ra{grid-area:rare;margin:0!important;font-size:.62rem}
+  #ov-mut .mcard .nu{
+    grid-area:key;
+    position:static!important;
+    align-self:start;
+    justify-self:end;
+    width:28px;height:28px;
+    display:grid;place-items:center;
+  }
+  #ov-mut .mcard .ef{grid-area:desc;margin-top:7px;line-height:1.58}
+  #ov-mut .mcard .cs{grid-area:cost}
+  #ov-mut .mcard .sy{grid-area:syn}
+  #muttop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 4px}
+
+  #ov-route .rcard{
+    display:grid;
+    grid-template-columns:42px 1fr;
+    column-gap:12px;
+    align-items:center;
+    text-align:left;
+  }
+  #ov-route .rcard>svg{grid-row:1/5;width:38px;height:38px}
+  #ov-route .rcard h3,
+  #ov-route .rcard .re,
+  #ov-route .rcard .th,
+  #ov-route .rcard .rw2,
+  #ov-route .rcard .tg2{grid-column:2}
+  #ov-route .rcard h3{margin-bottom:2px}
+  #ov-route .rcard .tg2{justify-self:start;margin-top:7px}
+
+  .ov{align-items:flex-end;padding:0}
+  .ov .ob{
+    width:100%;max-width:100%;
+    max-height:90dvh;
+    border-radius:24px 24px 0 0;
+    padding:18px 16px calc(20px + env(safe-area-inset-bottom));
+  }
+  #mutbox,#routebox,#evbox{padding:0}
+  .scr .in{
+    border-radius:22px 22px 0 0;
+    max-height:100dvh;
+  }
+}
+
+@media(max-width:380px){
+  body.touch #joy{width:96px;height:96px;left:15px}
+  body.touch #stick{width:40px;height:40px}
+  body.touch #tb2{
+    grid-template-columns:repeat(4,43px);
+    grid-template-rows:43px 43px 30px;
+    gap:6px;
+    right:8px;
+  }
+  body.touch .tb{width:43px;height:43px}
+  body.touch .tb.big{width:58px;height:58px}
+  body.touch .tb.sys{width:43px;height:29px}
+  body.touch .tb span{font-size:.49rem}
+  #hbl .rn{display:none}
+  #hbl .rr{padding:5px 7px}
+}
+
+@media(min-width:901px){
+  #goback{display:none!important}
+  #tw{width:min(520px,92vw)}
+  #tmenu{width:380px}
+  #tfoot{width:380px}
+  .scr .in{padding-top:76px}
+}
+
+/* 第七輪第二輪自審修正 */
+#banner:not(.show){
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+#htl .tg,#htr .tg,#mml .tg,
+.strain .se,.mode .me2,.rcard .re,
+#oen,.ra-en{display:none!important}
+.ra-zh{margin-right:0}
+.sk{
+  clip-path:none!important;
+  border-radius:16px;
+  border-color:var(--ln2);
+  background:linear-gradient(180deg,rgba(17,43,51,.76),rgba(6,20,28,.88));
+  box-shadow:0 9px 22px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.05);
+}
+.sk svg{filter:none;color:#9fd8d2}
+.sk.on,.sk.ready{box-shadow:0 0 0 1px currentColor,0 10px 24px rgba(0,0,0,.26)}
+.rs,#seedrow,#psum,.bstats .bs2,#rbars .rb,
+#rq,#rmuts .mc,#rgenes .mc,#rach .ach{
+  clip-path:none!important;
+  border-radius:15px;
+}
+.rs,.bstats .bs2,#rbars .rb{
+  border-color:var(--ln);
+  background:rgba(8,25,32,.54);
+}
+#seedrow,#psum{
+  border-color:var(--ln);
+  background:rgba(8,25,32,.48);
+}
+#rg{
+  clip-path:none!important;
+  border-radius:24px;
+}
+#tabs{
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+#tabs::-webkit-scrollbar{display:none}
+@media(max-width:900px){
+  #mutbox,#routebox,#evbox{
+    padding:18px 16px calc(20px + env(safe-area-inset-bottom))!important;
+  }
+  .foot{
+    margin-left:-14px;
+    margin-right:-14px;
+    padding:26px 14px calc(4px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,rgba(4,17,23,.84),#041116 48%);
+  }
+  .foot .btn{min-height:50px}
+  #mback,#sback,#tback,#cback{display:none!important}
+  .foot .btn.pr{flex:1 1 100%}
+  #sdesc,#mdesc{
+    border-radius:14px;
+    padding:10px 12px;
+    background:rgba(8,25,32,.46);
+    border:1px solid var(--ln);
+  }
+  #opick{
+    border-radius:14px;
+    padding:10px 12px;
+    background:rgba(8,25,32,.46);
+    border:1px solid var(--ln);
+  }
+  #coach{
+    width:min(88vw,370px);
+  }
+  #banner{
+    top:calc(112px + env(safe-area-inset-top));
+    width:calc(100vw - 42px);
+    max-width:390px;
+    padding:13px 20px;
+    border-radius:19px;
+  }
+  #banner #bn{font-size:1.34rem}
+}
+@media(max-width:380px){
+  #htl .hl .v,#htr .hl .v{font-size:.66rem}
+  #ojs{font-size:.55rem}
+  #obj{padding:5px 10px}
+}
 </style>
 </head>
 <body data-state="title">
@@ -3062,6 +3845,12 @@ canvas#game,#touch,#joy,.tb{
 
 <div id="top">
   <div id="tl">
+    <button class="ib icon-btn" id="goback" aria-label="返回上一頁">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 5l-7 7 7 7"/>
+      </svg>
+      <span class="ib-tx">返回</span>
+    </button>
     <div id="logo">
       <svg viewBox="0 0 24 24" fill="none">
         <circle cx="12" cy="12" r="5" fill="#ff3d8e"/>
@@ -3074,14 +3863,14 @@ canvas#game,#touch,#joy,.tb{
     <div id="info"></div>
   </div>
   <div id="tr">
-    <button class="ib" id="bbuild" style="display:none">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <button class="ib icon-btn" id="bbuild" style="display:none" aria-label="本局構築">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
         <path d="M4 6h16M4 12h16M4 18h10"/>
       </svg>
-      構築 B
+      <span class="ib-tx">構築 <b>B</b></span>
     </button>
-    <button class="ib" id="mute">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <button class="ib icon-btn" id="mute" aria-label="音效開關">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/>
         <path class="wv" d="M15.5 8.5a5 5 0 0 1 0 7"/>
         <path class="wv" d="M18.5 5.5a9 9 0 0 1 0 13"/>
@@ -3090,19 +3879,19 @@ canvas#game,#touch,#joy,.tb{
       </svg>
       <span id="mt">音效開</span>
     </button>
-    <button class="ib" id="gear">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <button class="ib icon-btn" id="gear" aria-label="設定">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="3"/>
         <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H1a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 3 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 3.6V3a2 2 0 1 1 4 0v.1A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 20.4 9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 2z"/>
       </svg>
-      設定
+      <span class="ib-tx">設定</span>
     </button>
-    <button class="ib" id="pausebtn" style="display:none">
+    <button class="ib icon-btn" id="pausebtn" style="display:none" aria-label="暫停">
       <svg viewBox="0 0 24 24" fill="currentColor">
-        <rect x="6" y="4" width="4" height="16"/>
-        <rect x="14" y="4" width="4" height="16"/>
+        <rect x="6" y="4" width="4" height="16" rx="1"/>
+        <rect x="14" y="4" width="4" height="16" rx="1"/>
       </svg>
-      暫停
+      <span class="ib-tx">暫停</span>
     </button>
   </div>
 </div>
@@ -3172,7 +3961,7 @@ canvas#game,#touch,#joy,.tb{
   </div>
 
   <div class="hb pn" id="purge">
-    <div class="t1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>全面清除倒數 PURGE</div>
+    <div class="t1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>全面清除倒數</div>
     <div id="pt">15.0</div>
   </div>
 
@@ -3292,10 +4081,13 @@ canvas#game,#touch,#joy,.tb{
       <div class="ts"><div class="tv" id="tsg">—</div><div class="tl2">最佳評級</div></div>
       <div class="ts g"><div class="tv" id="tsf">0</div><div class="tl2">基因片段</div></div>
     </div>
-    <div id="tfoot">
-      本作純屬娛樂與幻想題材，不提供任何醫療建議，也不應被理解為真實病毒行為的科學描述。遊戲中的細胞、免疫反應與病毒行為均為遊戲性服務的誇張化設計。<br>
-      2D 動作策略 Roguelite · 單局 15–25 分鐘 · 鍵鼠／觸控 · 進度自動保存於本機
-    </div>
+    <details id="tfoot">
+      <summary>免責聲明與版本資訊</summary>
+      <div class="tfoot-body">
+        <p>本作純屬娛樂與幻想題材，不提供任何醫療建議，也不應被理解為真實病毒行為的科學描述。遊戲中的細胞、免疫反應與病毒行為均為遊戲性服務的誇張化設計。</p>
+        <p>2D 動作策略 Roguelite · 單局 15–25 分鐘 · 鍵鼠／觸控 · 進度自動保存於本機</p>
+      </div>
+    </details>
   </div>
 </div>
 
@@ -3381,7 +4173,7 @@ canvas#game,#touch,#joy,.tb{
 <div class="scr" id="s-results">
   <div class="in">
     <div class="pn" id="res">
-      <div class="tg">感染歷程 · INFECTION REPORT</div>
+      <div class="tg">感染歷程</div>
       <div id="rend">被清除</div>
       <div id="rq"></div>
       <div id="rg">B</div>
@@ -3406,7 +4198,7 @@ canvas#game,#touch,#joy,.tb{
 <div class="ov" id="ov-pause">
   <div class="ob pn" id="pause">
     <div class="ot">系統暫停<span class="en">SYSTEM PAUSED</span></div>
-    <div id="seedrow"><span>本局種子 SEED</span><span id="seed">—</span></div>
+    <div id="seedrow"><span>本局種子</span><span id="seed">—</span></div>
     <div id="psum"></div>
     <div class="set">
       <span class="sl">主音量<small>環境音 · 音效 · 警報</small></span>
@@ -3489,7 +4281,7 @@ canvas#game,#touch,#joy,.tb{
 
 <div class="ov" id="ov-event">
   <div class="ob pn" id="evbox">
-    <div class="tg">宿主事件 · HOST EVENT</div>
+    <div class="tg">宿主事件</div>
     <div id="evi">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
         <path d="M12 2l8.7 5v10L12 22l-8.7-5V7z"/>
@@ -3533,16 +4325,43 @@ canvas#game,#touch,#joy,.tb{
 
 <div id="touch">
   <div id="joy"><div id="stick"></div></div>
-  <div id="tb2">
-    <button class="tb" id="tmark">標記</button>
-    <button class="tb" id="trep">複製</button>
-    <button class="tb big" id="tinf">感染</button>
-    <button class="tb" id="tlurk">潛伏</button>
-    <button class="tb" id="theal">修復</button>
-    <button class="tb" id="tdash">衝刺</button>
-    <button class="tb" id="tult">突觸</button>
-    <button class="tb" id="tmut">突變</button>
-    <button class="tb" id="tpause">暫停</button>
+  <div id="tb2" aria-label="觸控技能控制">
+    <button class="tb" id="tmark" aria-label="標記">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.1 7-11a7 7 0 1 0-14 0c0 5.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      <span>標記</span>
+    </button>
+    <button class="tb" id="trep" aria-label="複製">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="5"/><circle cx="15" cy="15" r="5"/></svg>
+      <span>複製</span>
+    </button>
+    <button class="tb big" id="tinf" aria-label="感染">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity=".18"/><path d="M12 2.8v3.2M12 18v3.2M2.8 12H6M18 12h3.2M5.5 5.5l2.3 2.3M16.2 16.2l2.3 2.3M18.5 5.5l-2.3 2.3M7.8 16.2l-2.3 2.3"/></svg>
+      <span>感染</span>
+    </button>
+    <button class="tb" id="tlurk" aria-label="潛伏">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s3.2-5.5 9-5.5S21 12 21 12s-3.2 5.5-9 5.5S3 12 3 12z"/><circle cx="12" cy="12" r="2.4"/></svg>
+      <span>潛伏</span>
+    </button>
+    <button class="tb" id="theal" aria-label="修復">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span>修復</span>
+    </button>
+    <button class="tb" id="tdash" aria-label="衝刺">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13h6l-1 8 8-11h-6z"/></svg>
+      <span>衝刺</span>
+    </button>
+    <button class="tb" id="tult" aria-label="突觸">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 8l7-4 7 4M5 16l7 4 7-4"/><circle cx="12" cy="12" r="2.2"/></svg>
+      <span>突觸</span>
+    </button>
+    <button class="tb sys" id="tmut" aria-label="突變">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3c0 6 10 6 10 12M17 3c0 6-10 6-10 12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+      <span>突變</span>
+    </button>
+    <button class="tb sys" id="tpause" aria-label="暫停">
+      <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="3.5" height="14" rx="1"/><rect x="14.5" y="5" width="3.5" height="14" rx="1"/></svg>
+      <span>暫停</span>
+    </button>
   </div>
 </div>
 
@@ -5705,7 +6524,8 @@ function esc(){
   if(G.s==='game') openPause('game');
   else if(G.s==='pause') closePause();
   else if(G.s==='build') setS('game');
-  else if(['modes','strain','codex'].includes(G.s)) setS('title');
+  else if(G.s==='strain') setS(G.mode==='standard'?'title':'modes');
+  else if(['modes','codex'].includes(G.s)) setS('title');
   else if(G.s==='tree') setS(G.r?'results':'title');
   else if(G.s==='results') toTitle();
 }
@@ -6769,9 +7589,9 @@ function renderMut(){
   box.innerHTML='';
   G.offer.forEach((m,i)=>{
     const rt={
-      c:'普通 COMMON',
-      r:'稀有 RARE',
-      l:'傳說 LEGENDARY'
+      c:'<span class="ra-zh">普通</span><span class="ra-en">COMMON</span>',
+      r:'<span class="ra-zh">稀有</span><span class="ra-en">RARE</span>',
+      l:'<span class="ra-zh">傳說</span><span class="ra-en">LEGENDARY</span>'
     }[m.r];
     const sy=SYN.find(s=>
       (s.a===m.id&&r.muts.includes(s.b))||
@@ -9598,7 +10418,7 @@ function drawTissue(o,room){
     lg.fillRect(0,0,w,h);
     room._tissue=layer; room._tissueId=o.id;
   }
-  const alpha={mucosa:.34,vessel:.44,lung:.38,liver:.40,lymph:.42,neural:.46}[o.id]||.38;
+  const alpha={mucosa:.39,vessel:.49,lung:.43,liver:.45,lymph:.47,neural:.51}[o.id]||.43;
   const z=(G.cam&&G.cam.z)||1;
   const vw=VW/z+120, vh=VH/z+120;
   const vx=G.cam?G.cam.x-vw/2:-60, vy=G.cam?G.cam.y-vh/2:-60;
@@ -11144,6 +11964,7 @@ function wire(){
   click('mute',toggleMute);
   click('gear',()=>openPause('menu'));
   click('pausebtn',()=>openPause('game'));
+  click('goback',()=>esc());
   click('bbuild',openBuild);
   click('bclose',()=>setS('game'));
   click('resume',closePause);
