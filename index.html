@@ -3830,6 +3830,176 @@ input[type=range]::-moz-range-thumb{
   #ojs{font-size:.55rem}
   #obj{padding:5px 10px}
 }
+
+/* ════════ 第八輪：響應式毒株／模式 grid、未知鎖定卡 ════════ */
+@media(max-width:767px){
+  #s-strain .cards,#s-modes .cards{
+    flex-direction:column;
+    align-items:stretch;
+    gap:10px;
+  }
+  #s-strain .strain,#s-modes .mode{
+    width:100%;
+    max-width:430px;
+    min-width:0;
+    margin:0 auto;
+  }
+  #s-strain .strain.mystery{
+    min-height:0;
+    display:grid;
+    grid-template-columns:42px minmax(0,1fr);
+    grid-template-areas:"q title" "q hint";
+    column-gap:12px;
+    align-items:center;
+    text-align:left;
+    padding:15px 16px;
+  }
+  #s-strain .mystery-q{
+    grid-area:q;
+    width:38px;
+    height:38px;
+    margin:0;
+  }
+  #s-strain .strain.mystery h3{
+    grid-area:title;
+    margin:0;
+    font-size:.92rem;
+  }
+  #s-strain .mystery-hint{
+    grid-area:hint;
+    margin:3px 0 0;
+    max-width:none;
+    font-size:.66rem;
+  }
+}
+@media(min-width:768px){
+  #s-strain .scr .in,#s-modes .scr .in{
+    width:min(1120px,94vw);
+    max-width:1120px;
+  }
+  #s-strain .cards,#s-modes .cards{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
+    width:100%;
+    max-width:980px;
+    margin:20px auto 0;
+    align-items:stretch;
+  }
+  #s-strain .strain,#s-modes .mode{
+    width:auto;
+    max-width:none;
+    min-width:0;
+    margin:0;
+    display:flex;
+    flex-direction:column;
+    text-align:center;
+    padding:21px 20px 18px;
+  }
+  #s-strain .strain svg.vir{
+    grid-column:auto;
+    grid-row:auto;
+    width:58px!important;
+    height:58px!important;
+    margin:0 auto 7px;
+  }
+  #s-strain .strain h3,
+  #s-strain .strain .st,
+  #s-strain .strain .tr2,
+  #s-strain .strain .mt{
+    grid-column:auto;
+    grid-row:auto;
+  }
+  #s-strain .strain .tr2{
+    min-height:66px;
+    -webkit-line-clamp:4;
+  }
+  #s-strain .strain .mt{
+    width:100%;
+    margin-top:auto;
+    padding-top:12px;
+  }
+  #s-strain .strain .me{width:100%}
+  #s-modes .mode{
+    display:flex;
+    grid-template-columns:none;
+  }
+  #s-modes .mode>svg{
+    grid-row:auto;
+    margin:0 auto 9px;
+  }
+  #s-modes .mode h3,
+  #s-modes .mode p,
+  #s-modes .mode .rw,
+  #s-modes .mode>div[style]{grid-column:auto}
+  #s-modes .mode p{
+    min-height:82px;
+    -webkit-line-clamp:4;
+  }
+  #s-modes .mode .rw{align-self:center}
+}
+@media(min-width:1024px){
+  #s-strain .cards,#s-modes .cards{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    max-width:1080px;
+    gap:18px;
+  }
+}
+.mode .rw{
+  justify-self:start;
+  border-style:solid;
+  border-color:rgba(255,215,106,.2);
+  background:rgba(255,215,106,.055);
+  border-radius:999px;
+  padding:5px 11px;
+}
+@media(min-width:768px){
+  .mode .rw{justify-self:center}
+}
+.strain.mystery{
+  justify-content:center;
+  align-items:center;
+  min-height:238px;
+  border-style:dashed;
+  border-color:rgba(150,190,196,.18);
+  background:
+    radial-gradient(circle at 50% 34%,rgba(120,170,180,.08),transparent 42%),
+    rgba(7,20,27,.42);
+}
+.strain.mystery:hover{
+  border-color:rgba(150,210,214,.3);
+  box-shadow:0 12px 30px rgba(0,0,0,.24);
+}
+.mystery-q{
+  width:64px;
+  height:64px;
+  margin-bottom:10px;
+  color:rgba(185,214,216,.42);
+  filter:drop-shadow(0 0 14px rgba(140,210,220,.12));
+}
+.mystery-q svg{width:100%;height:100%}
+.strain.mystery h3{
+  color:rgba(214,232,232,.72);
+  letter-spacing:.12em;
+}
+.mystery-hint{
+  margin-top:8px;
+  max-width:230px;
+  font-size:.7rem;
+  line-height:1.65;
+  color:var(--faint);
+}
+.strain.reveal{
+  animation:strainReveal .72s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes strainReveal{
+  0%{opacity:.35;transform:translateY(8px) scale(.985);filter:brightness(1.5)}
+  55%{opacity:1;filter:brightness(1.18)}
+  100%{opacity:1;transform:none;filter:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .strain.reveal{animation:none}
+}
 </style>
 </head>
 <body data-state="title">
@@ -4498,6 +4668,7 @@ const IC = {
   event:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1 1-1.1 1.8"/><circle cx="12" cy="16.6" r=".9" fill="currentColor"/></svg>',
   boss:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/><circle cx="9.5" cy="10.5" r="1.2" fill="currentColor"/><circle cx="14.5" cy="10.5" r="1.2" fill="currentColor"/><path d="M9 15.5c1 1 5 1 6 0"/></svg>',
   lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  question:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24.5 23.5c1.2-6.4 6.2-9.8 12.2-9.2 6.2.6 10.1 4.7 10.1 10.2 0 5.2-3.1 7.8-7.4 10.4-3.5 2.1-5.2 4.1-5.2 8.1"/><circle cx="34.2" cy="51.2" r="2.8" fill="currentColor" stroke="none"/></svg>',
   shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>',
   drop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z"/></svg>',
   eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -7272,10 +7443,13 @@ function hurt(v,env){
     : Math.max(1,v*(1-Math.max(0,r.m.def)/(Math.max(0,r.m.def)+100)));
   p.int-=d;
   p.flash=.15;
+  p.hurtV=Math.max(p.hurtV||0,env ? .42 : 1);
   if(!env){
     AU.sfx('hurt');
     haptic(18);
     shake(5,.2);
+    microHitStop(.026);
+    ring(p.x,p.y,'#ff4545',p.r*2.1);
     p.ifr=Math.max(p.ifr,.25);
   }
   ftext(p.x,p.y-26,'-'+Math.round(d),'#ff4545');
@@ -7363,6 +7537,37 @@ function ring(x,y,c,mx=90){
     max:mx
   });
 }
+function gore(x,y,c,n=10,power=150){
+  const r=G.r;
+  if(!r) return;
+  if(!fxOn()) n=Math.ceil(n*.35);
+  for(let i=0;i<n;i++){
+    if(r.parts.length>520) break;
+    const a=Math.random()*TAU, sp=power*(.25+Math.random()*.85);
+    r.parts.push({
+      k:'gore',
+      x,y,
+      vx:Math.cos(a)*sp,
+      vy:Math.sin(a)*sp,
+      rot:Math.random()*TAU,
+      vr:(Math.random()-.5)*9,
+      size:2.2+Math.random()*4.8,
+      seed:Math.random()*TAU,
+      t:0,
+      life:.48+Math.random()*.42,
+      c
+    });
+  }
+}
+function dissolve(x,y,c,mx=70){
+  const r=G.r;
+  if(!r||!fxOn()||r.parts.length>520) return;
+  r.parts.push({k:'dissolve',x,y,t:0,life:.62,c,max:mx,seed:Math.random()*TAU});
+}
+function microHitStop(t=.032){
+  if(!fxOn()||ART_COMPACT) return;
+  G.hs=Math.max(G.hs,t);
+}
 function orb(x,y,k,v){
   const r=G.r;
   if(r.orbs.length>90) return;
@@ -7400,6 +7605,7 @@ function spawnOff(r,init){
    ════════════════════════════════════════════════════════════ */
 function haptic(pattern){
   try{
+    if(SV.d.set.shake===false) return;
     if(document.body.classList.contains('touch')&&navigator.vibrate) navigator.vibrate(pattern);
   }catch(_){}
 }
@@ -7443,6 +7649,8 @@ function finishRep(){
   AU.sfx('rep');
   ring(p.x,p.y,'#ff7ad9',60);
   burst(p.x,p.y,'#ff7ad9',8,90);
+  dissolve(p.x,p.y,'#ff7ad9',42);
+  haptic(10);
   r.tut.rep=1;
 }
 function tryDash(){
@@ -7467,6 +7675,8 @@ function tryDash(){
   addExp(2);
   AU.sfx('dash');
   ring(p.x,p.y,'#3fe3ff',44);
+  burst(p.x,p.y,'#3fe3ff',10,150);
+  haptic(12);
 }
 function tryMark(){
   const r=G.r;
@@ -7498,6 +7708,8 @@ function tryMark(){
   p.cds.mark=6;
   AU.sfx('mark');
   ring(best.x,best.y,'#ffd23d',best.r+22);
+  burst(best.x,best.y,'#ffd23d',8,120);
+  haptic(8);
 }
 function tryHeal(){
   const r=G.r;
@@ -7518,6 +7730,7 @@ function tryUlt(){
   AU.sfx('ult');
   flash(.35);
   shake(8,.4);
+  haptic([18,35,24]);
   const p=r.p;
   if(r.f.ultStorm){
     const n=5+(r.f.stormBonus||0);
@@ -8249,28 +8462,40 @@ function openStrain(){
   renderStrains();
   setS('strain');
 }
+const strainLockState={};
+let strainStatePrimed=false;
 function renderStrains(){
   const box=$('scards');
   box.innerHTML='';
   STR.forEach(s=>{
     const u=s.u();
+    const wasLocked=strainLockState[s.id];
+    const reveal=strainStatePrimed&&wasLocked===true&&u;
+    strainLockState[s.id]=!u;
     const c=document.createElement('div');
-    c.className='strain pn'+(u?'':' lk')+(G.strain===s.id?' sel':'');
-    c.innerHTML=
-      `<svg class="vir" viewBox="0 0 24 24" fill="none" stroke="${s.c}" stroke-width="1.6">`+
-      `<circle cx="12" cy="12" r="5" fill="${hA(s.c,.35)}"/>`+
-      `<path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M19.1 4.9l-2.8 2.8M7.7 16.3l-2.8 2.8"/>`+
-      `<circle cx="12" cy="12" r="1.6" fill="${s.c}"/></svg>`+
-      `<h3>${s.n}</h3><div class="se">${s.en}</div>`+
-      `<div class="st">${'★'.repeat(s.s)}${'☆'.repeat(4-s.s)}</div>`+
-      `<div class="tr2">${s.t}</div>`+
-      `<div class="mt">`+
-      ['感染','侵略','隱匿'].map((n,i)=>
-        `<div class="me"><span>${n}</span>`+
-        `<div class="mb"><div class="mf" style="width:${s.m[i]}%"></div></div></div>`
-      ).join('')+
-      `</div>`+
-      (u?'':`<div class="lock">${IC.lock}<span>${s.l}</span></div>`);
+    c.className='strain pn'+(u?'':' mystery')+(u&&G.strain===s.id?' sel':'')+(reveal?' reveal':'');
+    if(!u){
+      c.setAttribute('aria-label','未知毒株');
+      c.innerHTML=
+        `<div class="mystery-q" aria-hidden="true">${IC.question}</div>`+
+        `<h3>未知毒株</h3>`+
+        `<div class="mystery-hint">${s.l}</div>`;
+    }else{
+      c.innerHTML=
+        `<svg class="vir" viewBox="0 0 24 24" fill="none" stroke="${s.c}" stroke-width="1.6">`+
+        `<circle cx="12" cy="12" r="5" fill="${hA(s.c,.35)}"/>`+
+        `<path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M19.1 4.9l-2.8 2.8M7.7 16.3l-2.8 2.8"/>`+
+        `<circle cx="12" cy="12" r="1.6" fill="${s.c}"/></svg>`+
+        `<h3>${s.n}</h3><div class="se">${s.en}</div>`+
+        `<div class="st">${'★'.repeat(s.s)}${'☆'.repeat(4-s.s)}</div>`+
+        `<div class="tr2">${s.t}</div>`+
+        `<div class="mt">`+
+        ['感染','侵略','隱匿'].map((n,i)=>
+          `<div class="me"><span>${n}</span>`+
+          `<div class="mb"><div class="mf" style="width:${s.m[i]}%"></div></div></div>`
+        ).join('')+
+        `</div>`;
+    }
     const fn=()=>{
       if(!u){
         toast(s.l,'bad');
@@ -8289,6 +8514,7 @@ function renderStrains(){
     act(c,fn);
     box.appendChild(c);
   });
+  strainStatePrimed=true;
   const s=STR.find(x=>x.id===G.strain);
   if(!s) return;
   $('sdesc').innerHTML=
@@ -8662,6 +8888,7 @@ function update(dt){
   p.stun=Math.max(0,p.stun-dt);
   p.ifr=Math.max(0,p.ifr-dt);
   p.flash=Math.max(0,p.flash-dt);
+  p.hurtV=Math.max(0,(p.hurtV||0)-dt*2.1);
     r.frenzyT=Math.max(0,r.frenzyT-dt);
   r.lurkBurstT=Math.max(0,r.lurkBurstT-dt);
   r.comboT=Math.max(0,r.comboT-dt);
@@ -8814,6 +9041,8 @@ function update(dt){
         p.cds.heal=m.healCd;
         AU.sfx('heal');
         ring(p.x,p.y,'#4dff88',48);
+        dissolve(p.x,p.y,'#4dff88',42);
+        haptic([8,20,8]);
       }
     }
   }
@@ -8975,7 +9204,10 @@ function update(dt){
       if(Math.random()<dt*.5) orb(c.x,c.y,'n',.5);
       if(c.decay>=m.srcDur){
         c.burnt=1;
+        c.burnAt=G.t;
         burst(c.x,c.y,'#71828b',9,90);
+        gore(c.x,c.y,'#5d6b72',7,80);
+        dissolve(c.x,c.y,'#71828b',c.r*1.25);
         ring(c.x,c.y,'#71828b',c.r*1.35);
         if(f.reclaim){
           addNut(3);
@@ -9259,6 +9491,12 @@ function update(dt){
       pa.y+=pa.vy*dt;
       pa.vx*=Math.pow(.1,dt);
       pa.vy*=Math.pow(.1,dt);
+    }else if(pa.k==='gore'){
+      pa.x+=pa.vx*dt;
+      pa.y+=pa.vy*dt;
+      pa.vx*=Math.pow(.08,dt);
+      pa.vy=pa.vy*Math.pow(.12,dt)+26*dt;
+      pa.rot+=pa.vr*dt;
     }
   }
   r.parts=r.parts.filter(pa=>pa.t<pa.life);
@@ -9425,9 +9663,15 @@ function killE(e){
     if(r.f.comboHeal) heal(6);
     AU.sfx('combo');
     ftext(e.x,e.y-30,`連鎖 ×${r.combo} +4`,'#ffd76a');
+    ring(e.x,e.y,'#ffd76a',e.r*3.1);
+    microHitStop(.045);
+    haptic([10,24,10]);
   }
   burst(e.x,e.y,e.c,e.el?22:12,e.el?200:150);
+  gore(e.x,e.y,e.c,e.el?16:8,e.el?210:145);
+  dissolve(e.x,e.y,e.c,e.r*1.55);
   ring(e.x,e.y,e.c,e.r*2.4);
+  haptic(e.el?26:7);
   if(e.el){
     G.hs=.08;
     shake(5,.2);
@@ -9484,6 +9728,7 @@ function doneCell(c){
   c.inf=1;
   c.prog=1;
   c.decay=0;
+  c.infAt=G.t;
   r.infDone++;
   r.tut.inf=1;
   const ct=CT[c.type];
@@ -9492,9 +9737,12 @@ function doneCell(c){
   const mu=ct.mu+(c.type==='rare'?r.m.rareBonus:0);
   if(mu>0) orb(c.x,c.y,'m',mu);
   AU.sfx('infect');
-  haptic(8);
+  haptic([8,18,10]);
   burst(c.x,c.y,'#4dff88',12,130);
+  gore(c.x,c.y,'#7dffc0',9,115);
+  dissolve(c.x,c.y,'#4dff88',c.r*1.8);
   ring(c.x,c.y,'#4dff88',c.r*2.2);
+  microHitStop(.034);
   ftext(c.x,c.y-c.r-8,'感染完成','#4dff88');
   if(r.f.splash){
     let linked=0;
@@ -9631,6 +9879,8 @@ function bossDie(b){
   AU.sfx('bossdie');
   AU.ambient(r.oi,false);
   burst(b.x,b.y,b.c,40,300);
+  gore(b.x,b.y,b.c,30,280);
+  dissolve(b.x,b.y,b.c,b.r*2.4);
   ring(b.x,b.y,b.c,320);
   flash(.6);
   shake(14,.8);
@@ -10253,6 +10503,52 @@ function drawBio(x,y,r,color,opt={}){
   ctx.translate(x,y);ctx.rotate(rot);ctx.scale(sc,sc);
   const d=r*TEX_SCALE;
   ctx.drawImage(img,-d/2,-d/2,d,d);
+  if(fxOn()&&!opt.burnt){
+    const C=TEX_C,R=TEX_R;
+    const hi=shadeHex(color,.22);
+    if(opt.cilia){
+      const n=Math.min(opt.cilia,ART_COMPACT?6:10);
+      ctx.save();
+      ctx.lineCap='round';
+      for(let i=0;i<n;i++){
+        const a=i/n*TAU+seed*.07;
+        const sway=Math.sin(G.t*2.15+seed+i*.7)*R*.075;
+        const x1=C+Math.cos(a)*R*.91, y1=C+Math.sin(a)*R*.91;
+        const mx=C+Math.cos(a)*(R*1.02)+Math.cos(a+Math.PI/2)*sway;
+        const my=C+Math.sin(a)*(R*1.02)+Math.sin(a+Math.PI/2)*sway;
+        const x2=C+Math.cos(a)*(R*1.13)+Math.cos(a+Math.PI/2)*sway*1.7;
+        const y2=C+Math.sin(a)*(R*1.13)+Math.sin(a+Math.PI/2)*sway*1.7;
+        ctx.beginPath();ctx.moveTo(x1,y1);ctx.quadraticCurveTo(mx,my,x2,y2);
+        ctx.strokeStyle=hA(hi,.10+.05*Math.sin(G.t*2+i));
+        ctx.lineWidth=Math.max(1,R*.025);ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if(opt.spikes){
+      const n=Math.min(opt.spikes,ART_COMPACT?6:10);
+      ctx.save();
+      for(let i=0;i<n;i++){
+        const a=i/n*TAU+seed*.05;
+        const pulse=.5+.5*Math.sin(G.t*3.2+seed+i);
+        ctx.beginPath();
+        ctx.arc(C+Math.cos(a)*R*1.02,C+Math.sin(a)*R*1.02,R*.035+pulse*R*.018,0,TAU);
+        ctx.fillStyle=hA(opt.nucCol||hi,.10+pulse*.13);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    if(opt.motion||opt.kind){
+      const organelles=ART_COMPACT?1:2;
+      for(let i=0;i<organelles;i++){
+        const a=G.t*.22+seed+i*Math.PI;
+        const od=R*(.27+.1*Math.sin(G.t*.31+i+seed));
+        const x=C+Math.cos(a)*od, y=C+Math.sin(a*.92)*od;
+        ctx.beginPath();ctx.ellipse(x,y,R*.05,R*.024,a*.7,0,TAU);
+        ctx.fillStyle=hA(hi,.06+.02*Math.sin(G.t*.8+i));
+        ctx.fill();
+      }
+    }
+  }
   ctx.restore();
 }
 const pathogenCache=new Map();
@@ -10403,9 +10699,124 @@ function tissueTile(id){
       g.beginPath();g.arc(x,y,4+rnd()*4,0,TAU);g.fillStyle=hA('#d8ccff',.07);g.fill();
     }
   }
+  g.globalAlpha=.82;
+  g.drawImage(depthTile(id),0,0,S,S);
+  g.globalAlpha=1;
   blendTileSeams(cv);
   tissueTileCache.set(id,cv);
   return cv;
+}
+const depthTileCache=new Map();
+function depthTile(id){
+  if(depthTileCache.has(id)) return depthTileCache.get(id);
+  const S=512,cv=document.createElement('canvas');
+  cv.width=cv.height=S;
+  const g=cv.getContext('2d');
+  const o=ORG.find(q=>q.id===id)||ORG[0], ac=o.ac;
+  const rnd=artRng(hashKey('depth-'+id));
+  g.lineCap='round';
+  for(let i=0;i<11;i++){
+    const x=rnd()*S,y=rnd()*S,r=70+rnd()*150;
+    const rg=g.createRadialGradient(x,y,4,x,y,r);
+    rg.addColorStop(0,hA(ac,.055+rnd()*.035));
+    rg.addColorStop(.58,hA(ac,.022));
+    rg.addColorStop(1,hA(ac,0));
+    g.fillStyle=rg;g.fillRect(x-r,y-r,r*2,r*2);
+  }
+  if(id==='vessel'){
+    for(let i=0;i<5;i++){
+      const y=rnd()*S;
+      g.beginPath();g.moveTo(-40,y);
+      g.bezierCurveTo(S*.25,y-45,S*.68,y+52,S+40,y+(rnd()-.5)*30);
+      g.strokeStyle=hA('#ff5a6e',.075);g.lineWidth=24+rnd()*24;g.stroke();
+      g.strokeStyle=hA('#ffb0ba',.035);g.lineWidth=5+rnd()*7;g.stroke();
+    }
+  }else if(id==='lung'){
+    for(let i=0;i<13;i++){
+      const x=rnd()*S,y=rnd()*S,r=42+rnd()*54;
+      g.beginPath();g.arc(x,y,r,0,TAU);
+      g.fillStyle=hA('#7fc7ff',.025);g.fill();
+      g.strokeStyle=hA('#8fcfff',.06);g.lineWidth=5;g.stroke();
+    }
+  }else if(id==='mucosa'){
+    for(let x=-30;x<S+40;x+=58){
+      g.beginPath();g.moveTo(x,S+20);
+      g.quadraticCurveTo(x-18,S*.55,x+8,20);
+      g.quadraticCurveTo(x+30,S*.5,x+34,S+20);
+      g.fillStyle=hA('#2ee6c8',.032);g.fill();
+    }
+  }else if(id==='liver'){
+    for(let i=0;i<9;i++){
+      g.beginPath();const x=rnd()*S;g.moveTo(x,-30);
+      g.bezierCurveTo(x+80,S*.3,x-70,S*.7,x+50,S+30);
+      g.strokeStyle=hA('#ffc23d',.052);g.lineWidth=13+rnd()*10;g.stroke();
+    }
+  }else if(id==='lymph'){
+    for(let i=0;i<7;i++){
+      const x=rnd()*S,y=rnd()*S,r=42+rnd()*55;
+      const rg=g.createRadialGradient(x,y,4,x,y,r);
+      rg.addColorStop(0,hA('#c7a8ff',.075));rg.addColorStop(1,hA('#a05dff',0));
+      g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();
+    }
+  }else{
+    for(let i=0;i<12;i++){
+      const x=rnd()*S,y=rnd()*S;
+      g.beginPath();g.arc(x,y,18+rnd()*30,0,TAU);
+      g.fillStyle=hA('#a05dff',.035);g.fill();
+      for(let j=0;j<4;j++){
+        const a=rnd()*TAU;
+        g.beginPath();g.moveTo(x,y);
+        g.quadraticCurveTo(x+Math.cos(a+.4)*45,y+Math.sin(a+.4)*45,x+Math.cos(a)*82,y+Math.sin(a)*82);
+        g.strokeStyle=hA('#b79cff',.04);g.lineWidth=3;g.stroke();
+      }
+    }
+  }
+  blendTileSeams(cv);
+  depthTileCache.set(id,cv);
+  return cv;
+}
+function drawOrganFlow(o,room){
+  if(!fxOn()) return;
+  const id=o.id, n=ART_COMPACT?11:22;
+  const t=G.t;
+  ctx.save();
+  ctx.lineCap='round';
+  for(let i=0;i<n;i++){
+    const seed=i*97.13+hashKey(id)%97;
+    const sx=(Math.sin(seed)*.5+.5), sy=(Math.cos(seed*1.7)*.5+.5);
+    let x=sx*room.w, y=sy*room.h;
+    if(id==='vessel'){
+      const speed=24+(i%5)*9;
+      x=((x+t*speed)%(room.w+180))-90;
+      y+=Math.sin(t*.7+i)*10;
+      ctx.strokeStyle=hA('#ff8a9a',.055+(i%3)*.018);
+      ctx.lineWidth=1.4+(i%3);
+      ctx.beginPath();ctx.moveTo(x-18,y);ctx.lineTo(x+18,y+Math.sin(i)*3);ctx.stroke();
+    }else if(id==='mucosa'){
+      y=((y+t*(5+(i%4)*2))%room.h);
+      x+=Math.sin(t*.8+i)*12;
+      ctx.fillStyle=hA('#8ff0dc',.05+(i%3)*.018);
+      ctx.beginPath();ctx.arc(x,y,1.4+(i%3)*.8,0,TAU);ctx.fill();
+    }else if(id==='lung'){
+      x+=Math.sin(t*.35+i)*18;y+=Math.cos(t*.28+i*1.4)*14;
+      ctx.fillStyle=hA('#9ccfff',.05+(i%3)*.016);
+      ctx.beginPath();ctx.arc(x,y,1.6+(i%4),0,TAU);ctx.fill();
+    }else if(id==='liver'){
+      x+=Math.sin(t*.22+i)*10;y+=t*(2.2+(i%3));y%=room.h;
+      ctx.fillStyle=hA('#ffd98a',.045+(i%3)*.015);
+      ctx.beginPath();ctx.ellipse(x,y,2.2+(i%3),1.3,i,0,TAU);ctx.fill();
+    }else if(id==='lymph'){
+      x+=Math.sin(t*.3+i)*14;y+=Math.cos(t*.24+i)*12;
+      ctx.fillStyle=hA('#c7a8ff',.05+(i%3)*.018);
+      ctx.beginPath();ctx.arc(x,y,1.5+(i%4)*.7,0,TAU);ctx.fill();
+    }else{
+      const pulse=.5+.5*Math.sin(t*1.4+i);
+      x+=Math.sin(t*.25+i)*16;y+=Math.cos(t*.22+i)*12;
+      ctx.fillStyle=hA('#b79cff',.035+pulse*.05);
+      ctx.beginPath();ctx.arc(x,y,1.4+pulse*1.8,0,TAU);ctx.fill();
+    }
+  }
+  ctx.restore();
 }
 function drawTissue(o,room){
   const w=room.w,h=room.h;
@@ -10418,7 +10829,7 @@ function drawTissue(o,room){
     lg.fillRect(0,0,w,h);
     room._tissue=layer; room._tissueId=o.id;
   }
-  const alpha={mucosa:.39,vessel:.49,lung:.43,liver:.45,lymph:.47,neural:.51}[o.id]||.43;
+  const alpha={mucosa:.42,vessel:.52,lung:.46,liver:.48,lymph:.50,neural:.54}[o.id]||.46;
   const z=(G.cam&&G.cam.z)||1;
   const vw=VW/z+120, vh=VH/z+120;
   const vx=G.cam?G.cam.x-vw/2:-60, vy=G.cam?G.cam.y-vh/2:-60;
@@ -10448,15 +10859,16 @@ const TM=[];
 for(let i=0;i<30;i++) TM.push({x:Math.random(),y:Math.random(),r:.7+Math.random()*1.7,sp:.008+Math.random()*.025,ph:Math.random()*TAU});
 function drawMotes(){
   if(!fxOn())return;
-  const n=VW<700?14:26;
+  const n=VW<700?18:30;
+  const oc=G.r&&ORG[Math.min(5,G.r.oi)]?ORG[Math.min(5,G.r.oi)].ac:'#c6eeff';
   ctx.save();
   for(let i=0;i<n;i++){
     const m=TM[i];
     const y=(((m.y-G.t*m.sp)%1)+1)%1;
     const x=m.x+Math.sin(G.t*.25+m.ph)*.012;
-    const a=.035+.075*(.5+.5*Math.sin(G.t*.9+m.ph));
+    const a=.03+.06*(.5+.5*Math.sin(G.t*.9+m.ph));
     ctx.beginPath();ctx.arc(x*VW,y*VH,m.r,0,TAU);
-    ctx.fillStyle=`rgba(198,238,255,${a})`;ctx.fill();
+    ctx.fillStyle=hA(oc,a);ctx.fill();
   }
   ctx.restore();
 }
@@ -10801,6 +11213,43 @@ function render(dt){
       ctx.fill();
       ctx.globalAlpha=1;
     }
+    else if(pa.k==='gore'){
+      const sz=pa.size*(.45+.55*lf);
+      ctx.save();
+      ctx.translate(pa.x,pa.y);
+      ctx.rotate(pa.rot);
+      ctx.globalAlpha=lf*.72;
+      ctx.fillStyle=pa.c;
+      ctx.beginPath();
+      ctx.moveTo(-sz,sz*.3);
+      ctx.quadraticCurveTo(-sz*.2,-sz*1.1,sz*.8,-sz*.45);
+      ctx.quadraticCurveTo(sz*1.1,sz*.35,sz*.1,sz*.72);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      ctx.globalAlpha=1;
+    }
+    else if(pa.k==='dissolve'){
+      const pr=1-lf;
+      ctx.save();
+      ctx.globalAlpha=lf*.34;
+      ctx.fillStyle=pa.c;
+      ctx.beginPath();
+      const rr=pa.max*(.25+.75*pr);
+      for(let i=0;i<=12;i++){
+        const a=i/12*TAU;
+        const wob=1+Math.sin(a*3+pa.seed+pr*5)*.12;
+        const x=pa.x+Math.cos(a)*rr*wob, y=pa.y+Math.sin(a)*rr*wob;
+        i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+      }
+      ctx.closePath();ctx.fill();
+      ctx.globalAlpha=lf*.72;
+      ctx.strokeStyle=pa.c;
+      ctx.lineWidth=1.8*lf;
+      ctx.stroke();
+      ctx.restore();
+      ctx.globalAlpha=1;
+    }
     else if(pa.k==='ring'){
       ctx.globalAlpha=lf*.8;
       ctx.strokeStyle=pa.c;
@@ -10810,7 +11259,7 @@ function render(dt){
       ctx.stroke();
       ctx.globalAlpha=1;
     }
-    else {
+    else if(pa.k==='text'){
       ctx.globalAlpha=lf;
       ctx.fillStyle=pa.c;
       ctx.font='700 13px Chakra Petch, Noto Sans TC';
@@ -10821,6 +11270,14 @@ function render(dt){
   }
   if(r.boss&&r.boss.tele) telegraph(r.boss.tele);
   ctx.restore();
+  if(fxOn()&&p.hurtV>0){
+    const ha=p.hurtV*.34;
+    const hg=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.28,VW/2,VH/2,Math.max(VW,VH)*.72);
+    hg.addColorStop(0,'rgba(255,45,64,0)');
+    hg.addColorStop(1,`rgba(255,45,64,${ha})`);
+    ctx.fillStyle=hg;
+    ctx.fillRect(0,0,VW,VH);
+  }
   if(VW>=760) ctx.drawImage(screenLight(),0,0,VW,VH);
   drawMotes();
   reticle();
@@ -10952,6 +11409,7 @@ function deco(o,room,r){
       ctx.fill();
     }
   }
+  drawOrganFlow(o,room);
   ctx.restore();
 }
 function zone(z){
@@ -11153,6 +11611,27 @@ function cell(c){
       ctx.stroke();
     }
   }
+  let cellScale=1, cellAlpha=1;
+  if(c.inf&&c.infAt!==undefined){
+    const age=G.t-c.infAt;
+    if(age<.46) cellScale=1+.16*Math.sin((1-age/.46)*Math.PI);
+  }
+  if(c.burnt&&c.burnAt!==undefined){
+    const age=G.t-c.burnAt;
+    if(age<.9){
+      const q=age/.9;
+      cellScale*=1-.12*q;
+      cellAlpha=1-.34*q;
+    }else{
+      cellScale*=.88;
+      cellAlpha=.66;
+    }
+  }
+  ctx.save();
+  ctx.globalAlpha*=cellAlpha;
+  ctx.translate(c.x,c.y);
+  ctx.scale(cellScale,cellScale);
+  ctx.translate(-c.x,-c.y);
   drawBio(c.x,c.y,c.r,mem,{
     seed:c.seed||c.wob||1,
     variant:c.type==='rare'?2:(c.type==='neural'?1:0),
@@ -11164,8 +11643,24 @@ function cell(c){
     spikes:c.inf&&!c.burnt?8:0,
     lesion:!!(c.inf&&!c.burnt),
     burnt:!!c.burnt,
+    motion:!c.burnt,
     breath:.014
   });
+  ctx.restore();
+  if(!c.inf&&c.prog>0){
+    const q=cl(c.prog,0,1);
+    ctx.save();
+    ctx.strokeStyle=hA(gn,.28+.34*q);
+    ctx.lineWidth=1.5+q*1.4;
+    for(let i=0;i<4;i++){
+      const a=i/4*TAU+c.seed+G.t*(.5+q);
+      const rr=c.r*(.72+.22*Math.sin(G.t*2+i));
+      ctx.beginPath();
+      ctx.arc(c.x+Math.cos(a)*c.r*.18,c.y+Math.sin(a)*c.r*.18,rr*(.35+.5*q),a,a+.72*q);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
   if(c.prog>0&&!c.inf){
     ctx.strokeStyle=hA(gn,.8);
     ctx.lineWidth=2.6;
@@ -11206,6 +11701,8 @@ function enemy(e){
   glow(e.x,e.y,e.r*1.55,e.c,e.st==='chase'?.28:.14);
   ctx.save();
   ctx.translate(e.x,e.y);
+  const hitPulse=e.flash>0?1+e.flash*.85:1;
+  ctx.scale(hitPulse,hitPulse);
   const c=e.c;
   if(e.tid==='anti'){
     ctx.rotate(Math.atan2(e.vy,e.vx)+Math.PI/2);
@@ -11375,6 +11872,8 @@ function boss(b,r){
   glow(b.x,b.y,b.r*1.85,b.c,.36);
   ctx.save();
   ctx.translate(b.x,b.y);
+  const bossPulse=b.flash>0?1+b.flash*.55:1;
+  ctx.scale(bossPulse,bossPulse);
   const t=G.t+b.seed;
   ctx.strokeStyle=hA(b.c,.35);
   ctx.lineWidth=2;
