@@ -11,7 +11,7 @@
 <meta
   name="theme-color"
   content="#030d14">
-<title>入侵者 INTRUDER v0.4.3 · 微觀入侵 Roguelite</title>
+<title>入侵者 INTRUDER v0.4.4 · 微觀入侵 Roguelite</title>
 <link
   rel="preconnect"
   href="https://fonts.googleapis.com">
@@ -1710,6 +1710,10 @@ body.nofx .ov{backdrop-filter:none}
   font-size:.82rem;
   font-weight:900;
 }
+.mrow .mmeta{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;flex-wrap:wrap;margin-top:1px;
+}
 .mrow .rr2{
   font-family:var(--dp);
   font-size:.54rem;
@@ -1729,7 +1733,8 @@ body.nofx .ov{backdrop-filter:none}
   font-size:.6rem;
   color:var(--gr);
   font-family:var(--dp);
-  margin-top:4px;
+  margin-top:0;
+  white-space:nowrap;
 }
 .ach{
   display:flex;
@@ -4576,6 +4581,39 @@ body.gt-on.gt-dim #skills .sk.gt-hi{opacity:1}
   #td{max-height:94dvh;padding-top:26px}
   #tdnote{display:none}
 }
+
+/* ════════ 第十五輪：圖鑑長列表密度 ════════ */
+@media(max-width:767px){
+  /* 戰績統計：十項由兩欄改三欄，少一整列滑動 */
+  .cx-stats .best{
+    grid-template-columns:repeat(3,1fr);
+    gap:7px;margin-bottom:10px;
+  }
+  .cx-stats .best .bs{padding:8px 4px}
+  .cx-stats .best .bv{font-size:1.02rem}
+  .cx-stats .best .bl2{
+    font-size:.55rem;letter-spacing:.06em;margin-top:1px;
+    white-space:nowrap;
+  }
+  /* 突變目錄：壓緊單列高度（稀有度/取得狀態已合併同一行） */
+  .cx-mut .grid{gap:7px}
+  .cx-mut .mrow{padding:8px 10px;gap:9px}
+  .cx-mut .mrow>span svg,.cx-mut .mrow>span{width:19px;height:19px}
+  .cx-mut .mrow h4{font-size:.78rem;line-height:1.3}
+  .cx-mut .mrow p{font-size:.66rem;line-height:1.5;margin-top:2px}
+  .cx-mut .mmeta{gap:6px}
+  /* 入侵手冊按鍵列與內文緊湊 */
+  .cx-manual .hc2{padding:13px 14px}
+  .cx-manual .kr{padding:5px 0;font-size:.7rem}
+  .cx-manual .kc{min-width:21px;height:20px;font-size:.62rem;padding:0 5px}
+  .cx-manual .hc2 p{font-size:.68rem;line-height:1.75;margin-bottom:6px}
+  /* 首領/敵人圖鑑卡同步縮減間距 */
+  .cx-enemy .grid,.cx-boss .grid,.cx-lore .grid{gap:8px}
+}
+@media(max-width:360px){
+  .cx-stats .best .bv{font-size:.94rem}
+  .cx-stats .best .bl2{font-size:.52rem}
+}
 </style>
 </head>
 <body data-state="title">
@@ -4760,7 +4798,7 @@ body.gt-on.gt-dim #skills .sk.gt-hi{opacity:1}
     <div id="tmeta">
       <span class="tg">PROJECT INTRUDER</span>
       <span class="led"></span>
-      <span class="tg">v0.4.3 · 手機抽屜細節</span>
+      <span class="tg">v0.4.4 · 圖鑑密度整理</span>
     </div>
     <svg id="emb" viewBox="0 0 120 120" fill="none">
       <g class="sp" stroke="#ff7ad9" stroke-width="2.4">
@@ -9416,6 +9454,10 @@ function renderCodex(){
       <p><b>基因升級樹</b>為局外永久成長，關鍵節點把新突變加入池中；神經分支需感染與隱匿各 3 級。</p>
       <p><b>無盡模式：</b>通關後可繼續，器官循環且敵人每輪 +20%，並附加隨機詞綴。</p>
             <p style="color:var(--faint)">題材聲明：本作純屬娛樂與幻想，不提供任何醫療建議，所有生物行為皆為遊戲性誇張化設計。</p></div>
+      <div class="hc2 pn"><h3>${IC.star}v0.4.4 更新重點</h3>
+      <p><b>突變目錄：</b>稀有度與取得狀態合併為同一列，手機版再壓縮卡片內距與行距，54 筆條目的總滑動長度減少約一成八；桌面版同樣更緊湊。</p>
+      <p><b>戰績頁：</b>十項統計於手機改為三欄排列，減少一整列縱向滑動；入侵手冊按鍵列與段落間距一併收緊。</p>
+      <p><b>相容性：</b>僅圖鑑呈現與一處列表標記排版，不影響突變資料、成就判斷、統計寫入與存檔格式。</p></div>
       <div class="hc2 pn"><h3>${IC.star}v0.4.3 更新重點</h3>
       <p><b>基因節點詳情：</b>手機版由右側長抽屜改為貼底卡片，高度隨內容收合，補上頂部握把、安全區間距與點擊背景關閉，升級與重置按鈕更好按。</p>
       <p><b>鎖定分支：</b>提高鎖定遮罩對比並加入模糊，解鎖條件與底層節點不再交疊誤讀；桌面版維持原右側抽屜與遮罩呈現。</p>
@@ -9495,9 +9537,9 @@ function renderCodex(){
         return `<div class="mrow ${m.r}">`+
           `<span style="color:${col}">${IC[m.i]||IC.virus}</span>`+
           `<div><h4>${m.n}</h4>`+
-          `<div class="rr2">${rar}${m.g?' · 需基因池解鎖':''}</div>`+
-          `<p>${m.e}${m.c?`<br><span class="cost">代價：${m.c}</span>`:''}</p>`+
-          `<div class="seen">${seen?'✓ 已於局中取得':'尚未取得'}</div></div></div>`;
+          `<div class="mmeta"><span class="rr2">${rar}${m.g?' · 需基因池解鎖':''}</span>`+
+          `<span class="seen">${seen?'✓ 已於局中取得':'尚未取得'}</span></div>`+
+          `<p>${m.e}${m.c?`<br><span class="cost">代價：${m.c}</span>`:''}</p></div></div>`;
       }).join(''):'<p class="cempty">此稀有度尚無突變。</p>'
     }</div>`;
   }
@@ -13700,7 +13742,7 @@ function wire(){
       const mu=MUTS.concat(GEN).find(x=>x.id===id);
       return mu?mu.n:id;
     }).join('、');
-    const txt='入侵者 INTRUDER v0.4.3\n'+
+    const txt='入侵者 INTRUDER v0.4.4\n'+
       '模式：'+fName(MODES,r.mode,r.mode)+' · 毒株：'+fName(STR,r.strain,r.strain)+'\n'+
       '種子：#'+r.seed+'\n'+
       '評級：'+$('rg').textContent+' · 時間：'+fT(r.time)+' · 擊殺：'+r.kills+'\n'+
