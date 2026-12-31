@@ -11,7 +11,7 @@
 <meta
   name="theme-color"
   content="#030d14">
-<title>入侵者 INTRUDER v0.3 · 微觀入侵 Roguelite</title>
+<title>入侵者 INTRUDER v0.4 · 微觀入侵 Roguelite</title>
 <link
   rel="preconnect"
   href="https://fonts.googleapis.com">
@@ -4376,7 +4376,7 @@ body.gt-on.gt-dim #skills .sk.gt-hi{opacity:1}
     <div id="tmeta">
       <span class="tg">PROJECT INTRUDER</span>
       <span class="led"></span>
-      <span class="tg">v0.3 · 引導與回饋強化版</span>
+      <span class="tg">v0.4 · 感染擴散與戰績版</span>
     </div>
     <svg id="emb" viewBox="0 0 120 120" fill="none">
       <g class="sp" stroke="#ff7ad9" stroke-width="2.4">
@@ -5556,7 +5556,22 @@ const MUTS = [
     a:(m,f)=>{ f.lurkBurst=1; } },
   { id:'orbit', n:'護衛子代', r:'l', i:'rep',
     e:'子代每秒對 60 範圍內敵人造成 3 傷害', c:'', g:'pool_burst',
-    a:(m,f)=>{ f.orbit=1; } }
+    a:(m,f)=>{ f.orbit=1; } },
+  { id:'drift', n:'潛伏漂流', r:'r', i:'lurk',
+    e:'潛伏時能以 45% 速度移動，潛伏養分回復 +0.6/秒', c:'潛伏降溫速度 -15%', g:'pool_invis',
+    a:(m,f)=>{ f.lurkDrift=1; m.lurkProd+=.6; m.lurkDec*=.85; } },
+  { id:'broodsync', n:'同源孵化', r:'r', i:'rep',
+    e:'子代協同感染速度 +35%', c:'子代壽命 -10%', g:'pool_burst',
+    a:(m,f)=>{ m.offInf*=1.35; m.offLife*=.9; } },
+  { id:'chaininf', n:'鏈式感染', r:'r', i:'infect',
+    e:'感染完成時使 170 內細胞 +30% 進度；連鎖完成可再擴散 1 層', c:'感染暴露 +12%', g:'pool_range',
+    a:(m,f)=>{ f.chainInf=1; m.infExp*=1.12; } },
+  { id:'secondwind', n:'應急細胞膜', r:'r', i:'repair',
+    e:'完整度低於 35% 時自動回復 14，冷卻 24 秒', c:'完整度上限 -8', g:'pool_camo',
+    a:(m,f)=>{ f.secondWind=1; m.maxInt-=8; } },
+  { id:'execute', n:'裂解處決', r:'r', i:'battle',
+    e:'對生命低於 30% 的敵人與首領傷害 +35%', c:'', g:'pool_acid',
+    a:(m,f)=>{ f.execute=1; } }
 ];
 const GEN = [
   { id:'g1', n:'適應性感染', r:'c', i:'infect',
@@ -5616,7 +5631,22 @@ const SYN = [
     f:(m,f)=>{ m.def+=2; } },
   { a:'overcharge', b:'energy', n:'超頻突觸',
     d:'突觸能量取得再 +20%',
-    f:(m,f)=>{ m.nrgMul*=1.2; } }
+    f:(m,f)=>{ m.nrgMul*=1.2; } },
+  { a:'drift', b:'invis', n:'幽影滑行',
+    d:'潛伏漂流的移動速度提升至 60%',
+    f:(m,f)=>{ f.ghostDrift=1; } },
+  { a:'broodsync', b:'offlife', n:'持久共生',
+    d:'同源感染速度再 +15%',
+    f:(m,f)=>{ m.offInf*=1.15; } },
+  { a:'chaininf', b:'splash', n:'流行擴散',
+    d:'鏈式感染範圍 +20、注入進度 +10%',
+    f:(m,f)=>{ f.chainBoost=1; } },
+  { a:'secondwind', b:'thick', n:'厚壁應急',
+    d:'應急修復量 +6、冷卻 -4 秒',
+    f:(m,f)=>{ f.secondWindBoost=1; } },
+  { a:'execute', b:'crit', n:'處決暴擊',
+    d:'處決傷害加成再 +15%',
+    f:(m,f)=>{ f.executeBoost=1; } }
 ];
 
 /* ---------- 基因樹 ---------- */
@@ -5664,7 +5694,7 @@ const TREE = [
       { id:'inf_rare', n:'稀有掠奪', max:2, b:6,
         d:'稀有細胞突變點 <b>+0.5/級</b>。' },
       { id:'pool_range', n:'範圍感染池', max:1, b:10, key:1,
-        d:'解鎖突變「<b>範圍感染</b>」。' },
+        d:'解鎖突變「<b>範圍感染</b>」與「<b>鏈式感染</b>」。' },
       { id:'pool_super', n:'超級感染池', max:1, b:10, key:1,
         d:'解鎖「<b>超級感染</b>」與「<b>突觸：全面感染</b>」。' }
     ]
@@ -5691,7 +5721,7 @@ const TREE = [
       { id:'rep_life', n:'子代壽命', max:2, b:3,
         d:'子代存在時間 <b>+15%/級</b>。' },
       { id:'pool_burst', n:'子代爆發池', max:1, b:10, key:1,
-        d:'解鎖「<b>子代爆發</b>」「<b>全面複製</b>」「<b>突觸：子代風暴</b>」「<b>護衛子代</b>」。' }
+        d:'解鎖「<b>子代爆發</b>」「<b>全面複製</b>」「<b>突觸：子代風暴</b>」「<b>護衛子代</b>」「<b>同源孵化</b>」。' }
     ]
   },
   {
@@ -5714,7 +5744,7 @@ const TREE = [
       { id:'st_lurkvis', n:'潛伏視野', max:2, b:3,
         d:'潛伏時免疫視野額外 <b>-10%/級</b>。' },
       { id:'pool_invis', n:'隱形突變池', max:1, b:10, key:1,
-        d:'解鎖傳說突變「<b>隱形突變</b>」「<b>潛伏爆發</b>」。' }
+        d:'解鎖傳說突變「<b>隱形突變</b>」「<b>潛伏爆發</b>」與稀有突變「<b>潛伏漂流</b>」。' }
     ]
   },
   {
@@ -5737,7 +5767,7 @@ const TREE = [
       { id:'ag_mark', n:'標記延長', max:2, b:3,
         d:'標記持續 <b>+1 秒/級</b>。' },
       { id:'pool_acid', n:'酸蝕突變池', max:1, b:10, key:1,
-        d:'解鎖突變「<b>酸蝕</b>」。' }
+        d:'解鎖突變「<b>酸蝕</b>」與「<b>裂解處決</b>」。' }
     ]
   },
   {
@@ -5760,7 +5790,7 @@ const TREE = [
       { id:'ad_toxin', n:'毒素抗性', max:2, b:3,
         d:'毒素養分流失 <b>-25%/級</b>。' },
       { id:'pool_camo', n:'免疫偽裝池', max:1, b:10, key:1,
-        d:'解鎖傳說突變「<b>免疫偽裝</b>」。' }
+        d:'解鎖傳說突變「<b>免疫偽裝</b>」與稀有突變「<b>應急細胞膜</b>」。' }
     ]
   },
   {
@@ -6457,6 +6487,9 @@ const AU = {
         this.o('sine',990,990,.2,.05,.05);
         this.n(.12,3000,.02,0,'highpass');
         break;
+      case 'exit':
+        [523,659,880].forEach((f,i)=>this.o('triangle',f,f,.22,.055,i*.09));
+        break;
       case 'rep':
         this.o('triangle',300,540,.14,.08);
         this.n(.08,1200,.04);
@@ -6997,6 +7030,7 @@ function baseStats(sid){
     offStart:0,
     offNps:1,
     offLife:1,
+    offInf:1,
     dashCd:4,
     lurkDec:8,
     lurkReg:2,
@@ -7235,6 +7269,10 @@ function startRun(sid,mode){
     comboT:0,
     maxCombo:0,
     offSpawned:0,
+    lurkT:0,
+    crits:0,
+    skillUses:0,
+    secondCd:0,
     secretsFound:0,
     newAch:[],
     lurkStrike:0,
@@ -7657,6 +7695,7 @@ function hurt(v,env){
   const r=G.r;
   if(!r||r.ended) return;
   const p=r.p;
+  const f=r.f||{};
   if(!env&&p.ifr>0) return;
   const d=env
     ? v*r.m.zoneRes
@@ -7674,6 +7713,17 @@ function hurt(v,env){
     Guided.event('hurt');
   }
   ftext(p.x,p.y-26,'-'+Math.round(d),'#ff4545');
+  if(
+    p.int>0 && f.secondWind && (r.secondCd||0)<=0 &&
+    p.int<r.m.maxInt*.35
+  ){
+    const amt=14+(f.secondWindBoost?6:0);
+    r.secondCd=24-(f.secondWindBoost?4:0);
+    heal(amt);
+    ring(p.x,p.y,'#7dffc0',72);
+    burst(p.x,p.y,'#7dffc0',14,150);
+    ftext(p.x,p.y-42,'應急修復 +'+amt,'#7dffc0');
+  }
   if(p.int<=0){
     p.int=0;
     lose('int');
@@ -7873,6 +7923,7 @@ function finishRep(){
   dissolve(p.x,p.y,'#ff7ad9',42);
   haptic(10);
   r.tut.rep=1;
+  r.skillUses=(r.skillUses||0)+1;
   Guided.event('rep');
 }
 function tryDash(){
@@ -7899,6 +7950,7 @@ function tryDash(){
   ring(p.x,p.y,'#3fe3ff',44);
   burst(p.x,p.y,'#3fe3ff',10,150);
   haptic(12);
+  r.skillUses=(r.skillUses||0)+1;
   Guided.event('dash');
 }
 function tryMark(){
@@ -7930,6 +7982,7 @@ function tryMark(){
   }
   p.cds.mark=6;
   AU.sfx('mark');
+  r.skillUses=(r.skillUses||0)+1;
   ring(best.x,best.y,'#ffd23d',best.r+22);
   burst(best.x,best.y,'#ffd23d',8,120);
   haptic(8);
@@ -7951,6 +8004,7 @@ function tryUlt(){
   if(!r||G.s!=='game') return;
   if(r.nrg<100) return deny('ult','突觸能量未滿');
   r.nrg=0;
+  r.skillUses=(r.skillUses||0)+1;
   AU.sfx('ult');
   flash(.35);
   shake(8,.4);
@@ -8211,7 +8265,7 @@ function openEvent(){
   const r=G.r;
   const o=ORG[r.oi];
   const P=EV.filter(e=>!e.o||e.o.includes(o.id));
-  if(!P.length){ r.room.cleared=1; r.room.exit.open=1; setS('game'); return; }
+  if(!P.length){ r.room.cleared=1; r.room.exit.open=1; AU.sfx('exit'); setS('game'); return; }
   const ev=pk(r.rng,P);
   $('evn').textContent=ev.n;
   $('evd').textContent=ev.d;
@@ -8229,6 +8283,7 @@ function openEvent(){
       op.f(r);
       r.room.cleared=1;
       r.room.exit.open=1;
+      AU.sfx('exit');
       setS('game');
       toast(`事件「<b>${ev.n}</b>」已解決 — 出口開啟`,'good');
     };
@@ -8502,6 +8557,9 @@ function results(won,why){
     [Math.round(avg),'平均暴露'],
     ['×'+r.maxCombo,'最高連鎖'],
     [r.offSpawned,'子代生成'],
+    [fT(r.lurkT||0),'潛伏時間'],
+    [r.crits||0,'暴擊'],
+    [r.skillUses||0,'技能施放'],
     [r.secretsFound,'隱藏快取'],
     [fName(MODES,r.mode,r.mode),'模式']
   ].map(x=>
@@ -8947,6 +9005,11 @@ function renderCodex(){
       <p><b>基因升級樹</b>為局外永久成長，關鍵節點把新突變加入池中；神經分支需感染與隱匿各 3 級。</p>
       <p><b>無盡模式：</b>通關後可繼續，器官循環且敵人每輪 +20%，並附加隨機詞綴。</p>
             <p style="color:var(--faint)">題材聲明：本作純屬娛樂與幻想，不提供任何醫療建議，所有生物行為皆為遊戲性誇張化設計。</p></div>
+      <div class="hc2 pn"><h3>${IC.star}v0.4 更新重點</h3>
+      <p><b>新增突變：</b>潛伏漂流、同源孵化、鏈式感染、應急細胞膜與裂解處決，分別補強潛伏移動、子代感染、連鎖擴散、危急自保與殘血斬殺流派。</p>
+      <p><b>協同組合：</b>新增幽影滑行、持久共生、流行擴散、厚壁應急與處決暴擊；取得對應雙突變後自動生效。</p>
+      <p><b>結算戰績：</b>局後新增潛伏時間、暴擊次數與技能施放次數，既有最高連鎖、子代生成等數據保留。</p>
+      <p><b>回饋補強：</b>一般房與事件房的出口開啟新增專屬提示音；首領擊敗仍保留專屬死亡音效，並尊重靜音與音量設定。</p></div>
       <div class="hc2 pn"><h3>${IC.star}v0.3 更新重點</h3>
       <p><b>循序教學：</b>第一個房間改為單一目標引導，依移動、感染、複製、潛伏、衝刺、修復、標記、突變與出口等真實事件推進；可單步跳過、全部略過，並於設定中重玩。舊存檔不會被強制重播。</p>
       <p><b>介面與鑑賞：</b>毒株與模式頁在寬螢幕改為多欄並排；未解鎖毒株改為不透露名稱、能力與數值的問號隱藏卡。</p>
@@ -9108,6 +9171,7 @@ function update(dt){
   }
   if(r.projs.length>140) r.projs.splice(0,r.projs.length-140);
   if(r.zones.length>40) r.zones.splice(0,r.zones.length-40);
+  if(r.secondCd>0) r.secondCd=Math.max(0,r.secondCd-dt);
   const p=r.p;
   const m=r.m;
   const f=r.f;
@@ -9226,8 +9290,17 @@ function update(dt){
     p.vy=p.dd.y*dsp;
     if(Math.random()<.6) p.trail.push({x:p.x,y:p.y,t:.35});
   } else if(p.lurk||p.stun>0||p.healC>0){
-    p.vx*=Math.pow(.001,dt);
-    p.vy*=Math.pow(.001,dt);
+    const lurkMove=p.lurk&&f.lurkDrift&&p.stun<=0&&p.healC<=0&&ax.l>.1;
+    if(lurkMove){
+      const lurkSp=sp*(f.ghostDrift?.6:.45);
+      const acc=1-Math.pow(.0001,dt);
+      p.vx=lp(p.vx,ax.x*lurkSp,acc);
+      p.vy=lp(p.vy,ax.y*lurkSp,acc);
+      if(ax.l>.1) p.face=Math.atan2(ax.y,ax.x);
+    }else{
+      p.vx*=Math.pow(.001,dt);
+      p.vy*=Math.pow(.001,dt);
+    }
   } else {
     let mul=1;
     if(p.tgt) mul=.25;
@@ -9274,6 +9347,7 @@ function update(dt){
         ring(p.x,p.y,'#4dff88',48);
         dissolve(p.x,p.y,'#4dff88',42);
         haptic([8,20,8]);
+        r.skillUses=(r.skillUses||0)+1;
         Guided.event('heal');
       }
     }
@@ -9342,6 +9416,7 @@ function update(dt){
         let dm=m.atk*m.immDmg*(tg===r.boss?m.bossDmg:1)*(tg.marked>0?1.5:1);
         if(f.crit&&Math.random()<f.crit){
           dm*=2;
+          r.crits=(r.crits||0)+1;
           ftext(p.x,p.y-30,'暴擊','#ffd76a');
         }
         if(r.lurkStrike>0){
@@ -9375,6 +9450,7 @@ function update(dt){
   }
   if(engaged) addExp(3*dt);
   if(p.lurk){
+    r.lurkT=(r.lurkT||0)+dt;
     addExp(-m.lurkDec*dt);
     p.int=Math.min(m.maxInt,p.int+m.lurkReg*dt);
     if(m.lurkProd) addNut(m.lurkProd*dt);
@@ -9402,7 +9478,7 @@ function update(dt){
         o.x+=Math.cos(a)*70*dt;
         o.y+=Math.sin(a)*70*dt;
       } else {
-        o.cell.prog+=dt*.3*m.infSpd;
+        o.cell.prog+=dt*.3*m.infSpd*(m.offInf||1);
         if(o.cell.prog>=1) doneCell(o.cell);
       }
     } else {
@@ -9847,6 +9923,11 @@ function patrol(e,dt,room,fm){
   e.vx=lp(e.vx,Math.cos(a)*e.sp*.5*fm,dt*2);
   e.vy=lp(e.vy,Math.sin(a)*e.sp*.5*fm,dt*2);
 }
+function executeMul(e){
+  const r=G.r;
+  if(!r||!r.f||!r.f.execute||!e||e.node||!e.max||e.hp/e.max>=.3) return 1;
+  return 1+.35+(r.f.executeBoost?.15:0);
+}
 function dmgE(e,d){
   const r=G.r;
   if(e===r.boss){
@@ -9868,6 +9949,7 @@ function dmgE(e,d){
     }
     return;
   }
+  d*=executeMul(e);
   if(e.af==='shield'&&e.marked<=0) d*=.5;
   e.hp-=d;
   e.flash=.12;
@@ -9954,7 +10036,7 @@ function spawnWave(){
   toast(`<b>波次 ${r.waveIdx}/${room.waves.length}</b> — 免疫細胞來襲`,'bad',2200);
   room.objS=`波次 ${r.waveIdx}/${room.waves.length}`;
 }
-function doneCell(c){
+function doneCell(c,depth=0){
   const r=G.r;
   if(c.inf) return;
   c.inf=1;
@@ -9987,6 +10069,20 @@ function doneCell(c){
           linked++;
         }
       }
+    }
+  }
+  if(r.f.chainInf&&depth<2){
+    const chainR=r.f.chainBoost?190:170;
+    const gain=.3+(r.f.chainBoost?.1:0);
+    let linked=0;
+    for(const o of r.cells){
+      if(o===c||o.inf||d2(c.x,c.y,o.x,o.y)>chainR*chainR) continue;
+      o.prog+=gain;
+      if(linked<6){
+        ring(o.x,o.y,'#8ff5d2',o.r*1.45);
+        linked++;
+      }
+      if(o.prog>=1) doneCell(o,depth+1);
     }
   }
   if(r.room.type==='resource'&&c.type==='rare') r.room.rareDone++;
@@ -10022,7 +10118,7 @@ function roomDone(){
   if(room.cleared) return;
   room.cleared=1;
   room.exit.open=1;
-  AU.sfx('infect');
+  AU.sfx('exit');
   haptic([10,35,10]);
   const rw={
     normal:[6,0],
@@ -10048,6 +10144,7 @@ function roomDone(){
    ════════════════════════════════════════════════════════════ */
 function dmgBoss(b,d){
   const r=G.r;
+  d*=executeMul(b);
   let dr=0;
   if(b.id==='mucosaBoss'&&b.shield) dr=.3;
   if(b.id==='nodule'&&b.core&&!b.core.dead) dr=.5;
@@ -13155,7 +13252,7 @@ function wire(){
       const mu=MUTS.concat(GEN).find(x=>x.id===id);
       return mu?mu.n:id;
     }).join('、');
-    const txt='入侵者 INTRUDER v0.3\n'+
+    const txt='入侵者 INTRUDER v0.4\n'+
       '模式：'+fName(MODES,r.mode,r.mode)+' · 毒株：'+fName(STR,r.strain,r.strain)+'\n'+
       '種子：#'+r.seed+'\n'+
       '評級：'+$('rg').textContent+' · 時間：'+fT(r.time)+' · 擊殺：'+r.kills+'\n'+
