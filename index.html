@@ -11,7 +11,7 @@
 <meta
   name="theme-color"
   content="#030d14">
-<title>入侵者 INTRUDER v0.2 · 微觀入侵 Roguelite</title>
+<title>入侵者 INTRUDER v0.3 · 微觀入侵 Roguelite</title>
 <link
   rel="preconnect"
   href="https://fonts.googleapis.com">
@@ -4376,7 +4376,7 @@ body.gt-on.gt-dim #skills .sk.gt-hi{opacity:1}
     <div id="tmeta">
       <span class="tg">PROJECT INTRUDER</span>
       <span class="led"></span>
-      <span class="tg">v0.2 · 內容擴充版</span>
+      <span class="tg">v0.3 · 引導與回饋強化版</span>
     </div>
     <svg id="emb" viewBox="0 0 120 120" fill="none">
       <g class="sp" stroke="#ff7ad9" stroke-width="2.4">
@@ -7150,6 +7150,7 @@ function dd(){
 function startRun(sid,mode){
   AU.init();
   AU.resume();
+  if(typeof Guided!=='undefined') Guided.resetForRun();
   G.offer=null;
   G.afterMut='resume';
   G.organCb=null;
@@ -8946,6 +8947,11 @@ function renderCodex(){
       <p><b>基因升級樹</b>為局外永久成長，關鍵節點把新突變加入池中；神經分支需感染與隱匿各 3 級。</p>
       <p><b>無盡模式：</b>通關後可繼續，器官循環且敵人每輪 +20%，並附加隨機詞綴。</p>
             <p style="color:var(--faint)">題材聲明：本作純屬娛樂與幻想，不提供任何醫療建議，所有生物行為皆為遊戲性誇張化設計。</p></div>
+      <div class="hc2 pn"><h3>${IC.star}v0.3 更新重點</h3>
+      <p><b>循序教學：</b>第一個房間改為單一目標引導，依移動、感染、複製、潛伏、衝刺、修復、標記、突變與出口等真實事件推進；可單步跳過、全部略過，並於設定中重玩。舊存檔不會被強制重播。</p>
+      <p><b>介面與鑑賞：</b>毒株與模式頁在寬螢幕改為多欄並排；未解鎖毒株改為不透露名稱、能力與數值的問號隱藏卡。</p>
+      <p><b>戰鬥回饋：</b>補強器官背景層次、細胞膜與擺動動畫、感染／死亡／技能粒子、擴散環、短頓幀與震動開關，並保留手機效能降級。</p>
+      <p><b>穩定性：</b>修正死亡、放棄、重開、略過教學與關閉提示後的高亮或降權狀態殘留；補充手機、桌面、模式邊界與教學自動化檢查。</p></div>
       <div class="hc2 pn"><h3>${IC.star}v0.2 更新重點</h3>
       <p><b>修復：</b>事件房間出口卡死、每日挑戰隨機序列不一致、無盡模式重複結算、觸控潛伏殘留、暫停返回錯位、暴露刻度錯位等問題。</p>
       <p><b>新增：</b>病毒株「重組株」、8 種突變、4 條協同、3 個宿主事件、4 項成就、挑戰模式「玻璃大炮」、構築一鍵複製。</p>
@@ -10529,6 +10535,7 @@ const Guided={
     if(!this.active) return;
     this.active=false;
     this.armed=false;
+    this.run=null;
     this.cleanup();
     if(save){
       SV.d.tutDone=true;
@@ -10537,9 +10544,34 @@ const Guided={
       SV.save();
     }
   },
+  abortRun(){
+    // 死亡、放棄、回標題或進入新局時移除教學 UI；未完成者不寫入 tutDone。
+    if(!this.active&&!this.step&&!document.body.classList.contains('gt-on')) return;
+    this.active=false;
+    this.step=null;
+    this.run=null;
+    this.okT=0;
+    this.dashArmed=0;
+    this.cleanup();
+  },
+  resetForRun(){
+    this.abortRun();
+    this.armed=false;
+    this.okT=0;
+    this.dashArmed=0;
+    this.dist=0;
+    this.done=new Set();
+    this.skipped=new Set();
+    this.lastX=null;
+    this.lastY=null;
+  },
   skipAll(){
     this.active=false;
     this.armed=false;
+    this.step=null;
+    this.run=null;
+    this.okT=0;
+    this.dashArmed=0;
     this.cleanup();
     SV.d.tutDone=true;
     SV.d.tutSkipped=true;
@@ -10628,11 +10660,11 @@ const Guided={
     else if(!this.done.has('infect')&&!this.skipped.has('infect')) id='infect';
     else if(r.room&&r.room.exit&&r.room.exit.open) id='exit';
     else if(!this.done.has('mut')&&!this.skipped.has('mut')&&r.mode!=='nomut'&&r.mut>=3) id='mut';
-    else if(!this.done.has('lurk')&&!this.skipped.has('lurk')&&r.exp>=32) id='lurk';
-    else if(!this.done.has('dash')&&!this.skipped.has('dash')&&this.dashArmed>0&&r.nut>=3*r.m.cost) id='dash';
-    else if(!this.done.has('rep')&&!this.skipped.has('rep')&&(r.infDone||0)>=1&&r.nut>=5*r.m.cost&&(r.offs||[]).length<r.m.offCap) id='rep';
-    else if(!this.done.has('heal')&&!this.skipped.has('heal')&&(r.infDone||0)>=1&&r.p.int<r.m.maxInt*.62&&r.nut>=3*r.m.cost&&r.p.healC<=0) id='heal';
-    else if(!this.done.has('mark')&&!this.skipped.has('mark')&&(r.infDone||0)>=1&&r.nut>=r.m.cost&&r.p.cds.mark<=0&&this.markTargetAvailable(r)) id='mark';
+    else if(!this.done.has('lurk')&&!this.skipped.has('lurk')&&r.exp>=32&&!r.p.lurk) id='lurk';
+    else if(!this.done.has('dash')&&!this.skipped.has('dash')&&this.dashArmed>0&&r.nut>=3*r.m.cost&&r.p.cds.dash<=0&&r.p.dashT<=0&&!r.p.lurk&&r.p.stun<=0) id='dash';
+    else if(!this.done.has('rep')&&!this.skipped.has('rep')&&(r.infDone||0)>=1&&r.nut>=5*r.m.cost&&(r.offs||[]).length<r.m.offCap&&r.p.cds.rep<=0&&r.p.repC<=0&&!r.p.lurk&&r.p.stun<=0) id='rep';
+    else if(!this.done.has('heal')&&!this.skipped.has('heal')&&(r.infDone||0)>=1&&r.p.int<r.m.maxInt*.62&&r.nut>=3*r.m.cost&&r.p.healC<=0&&r.p.cds.heal<=0&&!r.p.lurk&&r.p.stun<=0) id='heal';
+    else if(!this.done.has('mark')&&!this.skipped.has('mark')&&(r.infDone||0)>=1&&r.nut>=r.m.cost&&r.p.cds.mark<=0&&!r.p.lurk&&r.p.stun<=0&&this.markTargetAvailable(r)) id='mark';
     if(id!==this.step||force) this.setStep(id);
     return id;
   },
@@ -10737,7 +10769,11 @@ const Guided={
       this.finish(true);
       return;
     }
-    if(s==='organ'||s==='event'||s==='pause'||s==='build'||s==='results'||s==='title'){
+    if(s==='results'||s==='title'){
+      this.abortRun();
+      return;
+    }
+    if(s==='organ'||s==='event'||s==='pause'||s==='build'){
       this.hide();
       return;
     }
@@ -13119,7 +13155,7 @@ function wire(){
       const mu=MUTS.concat(GEN).find(x=>x.id===id);
       return mu?mu.n:id;
     }).join('、');
-    const txt='入侵者 INTRUDER v0.2\n'+
+    const txt='入侵者 INTRUDER v0.3\n'+
       '模式：'+fName(MODES,r.mode,r.mode)+' · 毒株：'+fName(STR,r.strain,r.strain)+'\n'+
       '種子：#'+r.seed+'\n'+
       '評級：'+$('rg').textContent+' · 時間：'+fT(r.time)+' · 擊殺：'+r.kills+'\n'+
@@ -13157,10 +13193,13 @@ function wire(){
     const e=$(i);
     const fn=()=>{
       SV.d.set[k]=!SV.d.set[k];
-      if(k==='hints'&&!SV.d.set[k]&&typeof Guided!=='undefined'&&Guided.active){
+      if(k==='hints'&&!SV.d.set[k]&&typeof Guided!=='undefined'){
         Guided.active=false;
+        Guided.armed=false;
+        Guided.step=null;
+        Guided.run=null;
         Guided.cleanup();
-        SV.d.tutDone=true;
+        if(!SV.d.tutDone) SV.d.tutDone=true;
       }
       SV.save();
       syncSet();
