@@ -4129,11 +4129,15 @@ body.gt-on #tinf,
 body.gt-on #trep,
 body.gt-on #tlurk,
 body.gt-on #tdash,
+body.gt-on #tmark,
+body.gt-on #theal,
 body.gt-on #tmut,
 body.gt-on [data-k="infect"],
 body.gt-on [data-k="rep"],
 body.gt-on [data-k="lurk"],
 body.gt-on [data-k="dash"],
+body.gt-on [data-k="mark"],
+body.gt-on [data-k="heal"],
 body.gt-on [data-k="mut"]{
   position:relative;
   z-index:5;
@@ -4143,11 +4147,15 @@ body.gt-on[data-gt="infect"] #tinf,
 body.gt-on[data-gt="rep"] #trep,
 body.gt-on[data-gt="lurk"] #tlurk,
 body.gt-on[data-gt="dash"] #tdash,
+body.gt-on[data-gt="mark"] #tmark,
+body.gt-on[data-gt="heal"] #theal,
 body.gt-on[data-gt="mut"] #tmut,
 body.gt-on[data-gt="infect"] [data-k="infect"],
 body.gt-on[data-gt="rep"] [data-k="rep"],
 body.gt-on[data-gt="lurk"] [data-k="lurk"],
 body.gt-on[data-gt="dash"] [data-k="dash"],
+body.gt-on[data-gt="mark"] [data-k="mark"],
+body.gt-on[data-gt="heal"] [data-k="heal"],
 body.gt-on[data-gt="mut"] [data-k="mut"]{
   animation:gtPulse 1.35s ease-in-out infinite;
   filter:brightness(1.16) saturate(1.08);
@@ -7924,6 +7932,7 @@ function tryMark(){
   ring(best.x,best.y,'#ffd23d',best.r+22);
   burst(best.x,best.y,'#ffd23d',8,120);
   haptic(8);
+  Guided.event('mark');
 }
 function tryHeal(){
   const r=G.r;
@@ -9259,6 +9268,7 @@ function update(dt){
         ring(p.x,p.y,'#4dff88',48);
         dissolve(p.x,p.y,'#4dff88',42);
         haptic([8,20,8]);
+        Guided.event('heal');
       }
     }
   }
@@ -10425,6 +10435,20 @@ const TUT_STEPS={
     desktop:'按 Space 衝刺。',
     sel:'#tdash,[data-k="dash"]'
   },
+  mark:{
+    kicker:'標記',
+    goal:'標記一個威脅目標（0/1）',
+    touch:'敵人靠近時按標記鈕。',
+    desktop:'按 F 或右鍵標記。',
+    sel:'#tmark,[data-k="mark"]'
+  },
+  heal:{
+    kicker:'修復',
+    goal:'修復受損的病毒完整度（0/1）',
+    touch:'完整度偏低時按修復鈕。',
+    desktop:'按 R 引導修復。',
+    sel:'#theal,[data-k="heal"]'
+  },
   exit:{
     kicker:'出口',
     goal:'前往發光出口',
@@ -10541,6 +10565,8 @@ const Guided={
     if(name==='rep') this.complete('rep');
     if(name==='lurk') this.complete('lurk');
     if(name==='dash') this.complete('dash');
+    if(name==='mark') this.complete('mark');
+    if(name==='heal') this.complete('heal');
     if(name==='exit') this.complete('exit');
     if(name==='mut'){
       this.done.add('mut');
@@ -10566,6 +10592,11 @@ const Guided={
       this.okT=.58;
       this.renderDone(id);
     }
+  },
+  markTargetAvailable(r){
+    const p=r.p;
+    const near=e=>!e.node&&!e.dead&&d2(p.x,p.y,e.x,e.y)<260*260;
+    return (r.ens||[]).some(near)||(r.boss&&d2(p.x,p.y,r.boss.x,r.boss.y)<300*300);
   },
   renderText(id){
     const def=TUT_STEPS[id];
@@ -10600,6 +10631,8 @@ const Guided={
     else if(!this.done.has('lurk')&&!this.skipped.has('lurk')&&r.exp>=32) id='lurk';
     else if(!this.done.has('dash')&&!this.skipped.has('dash')&&this.dashArmed>0&&r.nut>=3*r.m.cost) id='dash';
     else if(!this.done.has('rep')&&!this.skipped.has('rep')&&(r.infDone||0)>=1&&r.nut>=5*r.m.cost&&(r.offs||[]).length<r.m.offCap) id='rep';
+    else if(!this.done.has('heal')&&!this.skipped.has('heal')&&(r.infDone||0)>=1&&r.p.int<r.m.maxInt*.62&&r.nut>=3*r.m.cost&&r.p.healC<=0) id='heal';
+    else if(!this.done.has('mark')&&!this.skipped.has('mark')&&(r.infDone||0)>=1&&r.nut>=r.m.cost&&r.p.cds.mark<=0&&this.markTargetAvailable(r)) id='mark';
     if(id!==this.step||force) this.setStep(id);
     return id;
   },
