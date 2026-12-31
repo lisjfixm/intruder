@@ -11,7 +11,7 @@
 <meta
   name="theme-color"
   content="#030d14">
-<title>入侵者 INTRUDER v0.4 · 微觀入侵 Roguelite</title>
+<title>入侵者 INTRUDER v0.4.1 · 微觀入侵 Roguelite</title>
 <link
   rel="preconnect"
   href="https://fonts.googleapis.com">
@@ -4192,6 +4192,245 @@ body.gt-on.gt-dim #skills .sk.gt-hi{opacity:1}
 @media(prefers-reduced-motion:reduce){
   body.gt-on [id],#mcards.gt-cards .mcard:first-child{animation:none!important}
 }
+
+/* ════════ 第十二輪：手機免滑動緊湊化（選擇／結算／設定） ════════ */
+@media(max-width:767px){
+  .scr .in{
+    padding-top:calc(62px + env(safe-area-inset-top));
+    padding-bottom:calc(12px + env(safe-area-inset-bottom));
+  }
+  .ot{font-size:1.26rem;margin-bottom:2px}
+  .cards{margin-top:10px;gap:8px}
+  #sdesc,#mdesc{
+    margin-top:8px;padding:8px 11px;min-height:0;
+    font-size:.7rem;line-height:1.55;
+  }
+  #sdesc{
+    display:-webkit-box;-webkit-line-clamp:2;
+    -webkit-box-orient:vertical;overflow:hidden;
+  }
+  #opick{margin-top:8px;padding:8px 11px}
+  .foot{margin-top:12px;gap:8px}
+  .foot .btn{min-height:48px}
+
+  /* 模式：兩欄緊湊磚，選中卡才展開說明 */
+  #s-modes .cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #s-modes .mode{
+    display:flex;flex-direction:row;align-items:center;gap:9px;
+    padding:11px 12px;border-radius:15px;min-height:0;text-align:left;
+  }
+  #s-modes .mode>svg{width:21px;height:21px;margin:0;flex:none}
+  #s-modes .mode h3{
+    flex:1;min-width:0;margin:0;font-size:.86rem;letter-spacing:.05em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  #s-modes .mode .me2{display:none}
+  #s-modes .mode p{
+    display:none;margin:0;font-size:.68rem;line-height:1.5;
+    -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  #s-modes .mode .rw{display:none}
+  #s-modes .mode>div[style]{display:none;margin-top:4px!important;font-size:.58rem}
+  #s-modes .mode.sel{
+    grid-column:1/-1;flex-direction:column;align-items:flex-start;
+    gap:6px;padding:13px 14px;
+  }
+  #s-modes .mode.sel h3{white-space:normal}
+  #s-modes .mode.sel p{display:-webkit-box}
+  #s-modes .mode.sel .rw{display:inline-flex;margin-top:2px;padding:3px 9px;font-size:.6rem}
+  #s-modes .mode.sel>div[style]{display:block}
+  #s-modes .mode.sel>svg{width:28px;height:28px}
+
+  /* 毒株：未選單列，選中才展開說明與數值 */
+  #s-strain .strain{
+    grid-template-columns:40px 1fr auto;
+    column-gap:11px;row-gap:0;
+    padding:10px 14px;border-radius:15px;min-height:0;
+  }
+  #s-strain .strain svg.vir{width:38px!important;height:38px!important;grid-row:1;margin:0}
+  #s-strain .strain h3{grid-column:2;grid-row:1;font-size:.92rem}
+  #s-strain .strain .st{grid-column:3;grid-row:1;font-size:.62rem;margin:0}
+  #s-strain .strain .se,
+  #s-strain .strain .tr2,
+  #s-strain .strain .mt{display:none}
+  #s-strain .strain.sel{row-gap:5px;padding:13px 15px}
+  #s-strain .strain.sel .se{display:block;grid-column:2;grid-row:2;margin:0}
+  #s-strain .strain.sel .st{grid-row:1/3}
+  #s-strain .strain.sel .tr2{
+    display:-webkit-box;grid-column:1/-1;margin-top:6px;
+    -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  #s-strain .strain.sel .mt{display:flex;grid-column:1/-1;margin-top:6px;gap:3px}
+  #s-strain .strain.sel .me{font-size:.58rem}
+
+  /* 未知毒株緊湊列（壓過桌面版 min-height） */
+  #s-strain .strain.mystery{
+    min-height:0!important;
+    display:grid;
+    grid-template-columns:34px minmax(0,1fr);
+    grid-template-areas:"q title" "q hint";
+    column-gap:11px;row-gap:1px;
+    padding:9px 14px;
+  }
+  #s-strain .strain.mystery .mystery-q{grid-area:q;width:32px;height:32px;margin:0}
+  #s-strain .strain.mystery h3{grid-area:title;font-size:.86rem;margin:0}
+  #s-strain .strain.mystery .mystery-hint{
+    grid-area:hint;margin:0;font-size:.62rem;line-height:1.4;max-width:none;
+  }
+
+  /* 結算頁高密度 */
+  #s-results .in{padding-top:calc(58px + env(safe-area-inset-top))}
+  #res{padding:14px 14px 10px;border-radius:20px}
+  #res>.tg{font-size:.6rem;letter-spacing:.18em;margin-bottom:2px}
+  #rend{font-size:1.42rem;margin:1px 0 3px;letter-spacing:.14em}
+  #rq{font-size:.7rem;line-height:1.55;margin:3px 0 8px}
+  #rg{width:60px;height:60px;font-size:2rem;margin:0 auto 8px;border-width:2px}
+  #rst{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:6px 0 9px}
+  .rs{padding:6px 2px;border-radius:11px}
+  .rs .rv2{font-size:.76rem;line-height:1.15;word-break:break-word}
+  .rs .rl{font-size:.5rem;letter-spacing:.05em;margin-top:2px}
+  #rbars{
+    max-width:none;display:grid;
+    grid-template-columns:1fr 1fr;column-gap:14px;row-gap:2px;
+    margin-bottom:9px;
+  }
+  .gb{font-size:.58rem;margin-bottom:2px;gap:6px}
+  .gb .gn{min-width:52px}
+  .gb .gt{height:4px}
+  #rmuts,#rach{gap:5px;margin-bottom:8px}
+  .mc,.ac{font-size:.58rem;padding:3px 8px;border-radius:9px}
+  #rgenes{margin-bottom:8px}
+  .gl{font-size:.66rem;padding:3px 2px}
+  .gl.to{padding-top:6px;margin-top:2px}
+  #rbtns{
+    position:sticky;bottom:0;z-index:6;
+    display:grid;grid-template-columns:1fr 1fr;gap:8px;
+    margin:10px -4px 0;padding:12px 6px calc(8px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,rgba(6,20,28,0),#06141c 30%);
+    border-radius:0 0 18px 18px;
+  }
+  #rbtns .btn{min-height:46px;font-size:.82rem}
+  #retry,#endless{grid-column:1/-1}
+
+  /* 基因片段結算改雙欄，減少結算頁縱向長度 */
+  #rgenes{
+    display:grid;grid-template-columns:1fr 1fr;
+    column-gap:16px;row-gap:1px;
+  }
+  #rgenes .gl.to{grid-column:1/-1}
+
+  /* 設定／暫停面板 */
+  #ov-pause .ob{padding:15px 16px calc(15px + env(safe-area-inset-bottom))}
+  #pause .ot{margin-bottom:6px}
+  .set{padding:7px 2px;gap:10px}
+  .sl small{line-height:1.35;margin-top:1px}
+  #seedrow{margin:8px 0;padding:7px 10px}
+  #pause .foot{margin-top:10px}
+
+  /* 手機不顯示桌面鍵盤提示 */
+  #pkeys{display:none}
+
+  /* 圖鑑／基因樹分頁固定，長列表保留容器內捲動 */
+  #tabs{
+    position:sticky;top:calc(56px + env(safe-area-inset-top));z-index:6;
+    margin:0 -4px 10px;padding:8px 4px;
+    background:linear-gradient(180deg,rgba(4,15,22,.97) 72%,rgba(4,15,22,0));
+  }
+}
+@media(max-width:380px){
+  #rst{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-height:780px) and (max-width:767px){
+  /* 矮屏手機再壓一階，目標一屏容納主流程 */
+  .ot{font-size:1.16rem}
+  .cards{margin-top:8px;gap:7px}
+  #sdesc,#mdesc{margin-top:6px;padding:7px 10px;line-height:1.45}
+  .foot{margin-top:10px}
+  .foot .btn{min-height:46px}
+
+  #s-modes .mode{padding:9px 11px}
+  #s-modes .mode.sel{padding:11px 13px;gap:5px}
+  #s-modes .mode.sel p{-webkit-line-clamp:2}
+
+  #s-strain .strain{padding:8px 13px}
+  #s-strain .strain.sel{padding:11px 14px}
+  #s-strain .strain.sel .tr2{-webkit-line-clamp:1;margin-top:5px}
+  #s-strain .strain.sel .mt{margin-top:5px}
+  #sdesc{-webkit-line-clamp:1;margin-top:6px}
+  #s-strain .strain.mystery{padding:8px 13px}
+
+  #ov-mut .ob{padding:12px 14px calc(14px + env(safe-area-inset-bottom))}
+  #ov-mut .mcard{padding:10px 12px}
+  #ov-mut .mcard .ef{margin-top:4px;line-height:1.45}
+  #muttop{margin:6px 0 2px}
+
+  #res{padding:12px 13px 9px}
+  #rend{font-size:1.3rem}
+  #rq{-webkit-line-clamp:1;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;margin:2px 0 6px}
+  #rg{width:50px;height:50px;font-size:1.65rem;margin-bottom:6px}
+  #rst{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:5px 0 7px}
+  .rs{padding:5px 1px}
+  .rs .rv2{font-size:.68rem}
+  .rs .rl{font-size:.46rem}
+  #rbars{margin-bottom:7px;row-gap:1px}
+  #rmuts,#rach{margin-bottom:6px}
+  #rgenes{row-gap:0}
+  .gl{padding:2px 1px;font-size:.63rem}
+  #rbtns{margin-top:7px;padding-top:9px;grid-template-columns:repeat(3,1fr)}
+  #rbtns .btn{min-height:42px;font-size:.72rem;padding:0 6px}
+  #retry{grid-column:1/-1}
+  #endless{grid-column:1/-1}
+
+  #ov-pause .ob{padding:13px 14px calc(13px + env(safe-area-inset-bottom))}
+  .set{padding:6px 2px}
+  .set .sl small{font-size:.6rem}
+
+  /* 極矮屏：未知株重複標題僅保留給讀屏，列高壓成單行 */
+  #s-strain .strain.mystery{
+    grid-template-columns:30px minmax(0,1fr);
+    grid-template-areas:"q hint";
+    padding:7px 13px;
+  }
+  #s-strain .strain.mystery .mystery-q{width:26px;height:26px}
+  #s-strain .strain.mystery h3{
+    position:absolute;width:1px;height:1px;margin:0;overflow:hidden;
+    clip:rect(0 0 0 0);white-space:nowrap;
+  }
+  #s-strain .strain.mystery .mystery-hint{
+    font-size:.66rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  /* 設定說明在矮屏收起，標籤本身已能理解 */
+  .set .sl small{display:none}
+}
+
+/* 超矮屏手機（舊 SE／小 Android）：再收一階 */
+@media(max-height:680px) and (max-width:767px){
+  .scr .in{padding-top:calc(54px + env(safe-area-inset-top))}
+  .ot{font-size:1.08rem}
+  #mdesc,#sdesc{display:none}
+  .cards{gap:6px;margin-top:7px}
+
+  #s-modes .mode{padding:8px 10px}
+  #s-modes .mode.sel{padding:10px 12px;gap:4px}
+  #s-modes .mode.sel p{-webkit-line-clamp:1}
+
+  #s-strain .strain{padding:7px 12px}
+  #s-strain .strain.sel{padding:10px 12px}
+  #s-strain .strain.sel .tr2{margin-top:4px}
+  #s-strain .strain.sel .mt{margin-top:4px;gap:2px}
+  #s-strain .strain.mystery{padding:6px 12px}
+
+  #rg{width:44px;height:44px;font-size:1.4rem;margin-bottom:4px}
+  #rq{display:none}
+  #rst{margin:4px 0 6px}
+  .rs{padding:4px 1px}
+  #rbtns{margin-top:6px;padding-top:7px;gap:6px}
+  #rbtns .btn{min-height:38px}
+
+  #ov-pause .ob{padding:11px 13px calc(11px + env(safe-area-inset-bottom))}
+  .set{padding:4px 2px}
+  #pbtns .btn{min-height:42px}
+}
 </style>
 </head>
 <body data-state="title">
@@ -4376,7 +4615,7 @@ body.gt-on.gt-dim #skills .sk.gt-hi{opacity:1}
     <div id="tmeta">
       <span class="tg">PROJECT INTRUDER</span>
       <span class="led"></span>
-      <span class="tg">v0.4 · 感染擴散與戰績版</span>
+      <span class="tg">v0.4.1 · 手機緊湊版面</span>
     </div>
     <svg id="emb" viewBox="0 0 120 120" fill="none">
       <g class="sp" stroke="#ff7ad9" stroke-width="2.4">
@@ -9005,6 +9244,10 @@ function renderCodex(){
       <p><b>基因升級樹</b>為局外永久成長，關鍵節點把新突變加入池中；神經分支需感染與隱匿各 3 級。</p>
       <p><b>無盡模式：</b>通關後可繼續，器官循環且敵人每輪 +20%，並附加隨機詞綴。</p>
             <p style="color:var(--faint)">題材聲明：本作純屬娛樂與幻想，不提供任何醫療建議，所有生物行為皆為遊戲性誇張化設計。</p></div>
+      <div class="hc2 pn"><h3>${IC.star}v0.4.1 更新重點</h3>
+      <p><b>手機免滑動：</b>模式與毒株頁的未選卡片收合成緊湊單列，選中後才展開說明、數值條與獎勵；一般手機直向可在一屏內完成選擇。</p>
+      <p><b>結算與設定：</b>結算頁數據格、評比條與基因片段改為多欄緊湊排列，主要行動按鈕集中於底部；設定面板縮減間距，矮屏自動收合次要說明，並隱藏桌面鍵盤提示。</p>
+      <p><b>長列表：</b>基因樹與圖鑑的分頁列改為固定，方便在大量條目中切換；玩法數值、存檔格式與操作方式皆未改變。</p></div>
       <div class="hc2 pn"><h3>${IC.star}v0.4 更新重點</h3>
       <p><b>新增突變：</b>潛伏漂流、同源孵化、鏈式感染、應急細胞膜與裂解處決，分別補強潛伏移動、子代感染、連鎖擴散、危急自保與殘血斬殺流派。</p>
       <p><b>協同組合：</b>新增幽影滑行、持久共生、流行擴散、厚壁應急與處決暴擊；取得對應雙突變後自動生效。</p>
@@ -13252,7 +13495,7 @@ function wire(){
       const mu=MUTS.concat(GEN).find(x=>x.id===id);
       return mu?mu.n:id;
     }).join('、');
-    const txt='入侵者 INTRUDER v0.4\n'+
+    const txt='入侵者 INTRUDER v0.4.1\n'+
       '模式：'+fName(MODES,r.mode,r.mode)+' · 毒株：'+fName(STR,r.strain,r.strain)+'\n'+
       '種子：#'+r.seed+'\n'+
       '評級：'+$('rg').textContent+' · 時間：'+fT(r.time)+' · 擊殺：'+r.kills+'\n'+
