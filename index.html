@@ -11,7 +11,7 @@
 <meta
   name="theme-color"
   content="#030d14">
-<title>入侵者 INTRUDER v0.4.1 · 微觀入侵 Roguelite</title>
+<title>入侵者 INTRUDER v0.4.2 · 微觀入侵 Roguelite</title>
 <link
   rel="preconnect"
   href="https://fonts.googleapis.com">
@@ -4431,6 +4431,98 @@ body.gt-on.gt-dim #skills .sk.gt-hi{opacity:1}
   .set{padding:4px 2px}
   #pbtns .btn{min-height:42px}
 }
+
+/* ════════ 第十三輪：基因樹分支切換與圖鑑分頁緊湊化 ════════ */
+.brtabs{display:none}
+@media(max-width:767px){
+  /* 基因樹：橫向分支膠囊列，一次只看一個分支 */
+  .brtabs{
+    display:flex;flex-wrap:nowrap;align-items:center;gap:7px;
+    overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+    position:sticky;top:calc(54px + env(safe-area-inset-top));z-index:6;
+    margin:8px -4px 10px;padding:8px 6px 10px;
+    background:linear-gradient(180deg,rgba(4,15,22,.97) 68%,rgba(4,15,22,0));
+  }
+  .brtabs::-webkit-scrollbar{display:none}
+  .brtab{
+    flex:none;display:inline-flex;align-items:center;gap:6px;
+    min-height:36px;padding:6px 13px;border-radius:999px;
+    border:1px solid var(--ln);background:rgba(6,24,34,.78);
+    color:var(--dim);font-size:.71rem;font-weight:800;letter-spacing:.05em;
+    white-space:nowrap;
+  }
+  .brtab svg{width:15px;height:15px;flex:none}
+  .brtab svg:last-child:not(:first-child){width:11px;height:11px;opacity:.7}
+  .brtab.on{
+    color:#04141e;border-color:var(--cy);
+    background:linear-gradient(120deg,var(--cy),var(--te));
+    box-shadow:0 6px 16px rgba(63,227,255,.22);
+  }
+  .brtab.lk:not(.on){opacity:.6}
+  #branches{display:block}
+  #branches .br{padding:12px 13px}
+  .br .be{margin-bottom:6px}
+  .mst{margin-bottom:6px}
+  .tn{padding:9px 6px;gap:9px}
+  .tn .nm{font-size:.78rem}
+  .tn .nm small{font-size:.6rem}
+
+  /* 圖鑑：分頁改單列橫向滑動，不佔三行 */
+  #tabs{
+    flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+    gap:7px;margin:8px -4px 10px;padding:8px 6px 10px;
+  }
+  #tabs::-webkit-scrollbar{display:none}
+  #tabs .tab{flex:none;min-height:34px;padding:7px 14px;font-size:.7rem}
+
+  /* 圖鑑卡片密度 */
+  #cbody .grid{gap:9px}
+  #cbody .hc2,#cbody .ec,#cbody .ach{padding:12px 13px}
+  #cbody .hc2 p{margin:6px 0;line-height:1.6}
+}
+@media(max-height:680px) and (max-width:767px){
+  .brtabs{margin-top:4px;padding-top:5px;padding-bottom:7px}
+  .brtab{min-height:32px;padding:5px 11px}
+  .tn{padding:7px 6px}
+  .tn .nm small{display:none}
+}
+
+/* 圖鑑篩選膠囊（全裝置） */
+.cfilters{
+  display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  margin:2px 0 12px;padding-bottom:2px;
+}
+.cfilters::-webkit-scrollbar{display:none}
+.cf{
+  flex:none;min-height:33px;padding:6px 14px;border-radius:999px;
+  border:1px solid var(--ln);background:rgba(6,24,34,.72);
+  color:var(--dim);font-family:inherit;font-size:.7rem;font-weight:800;
+  letter-spacing:.05em;white-space:nowrap;cursor:pointer;transition:.15s;
+}
+.cf:active{transform:scale(.96)}
+.cf.on{
+  color:#04141e;border-color:var(--cy);
+  background:linear-gradient(120deg,var(--cy),var(--te));
+  box-shadow:0 6px 16px rgba(63,227,255,.2);
+}
+.cempty{
+  grid-column:1/-1;padding:26px 14px;text-align:center;
+  color:var(--faint);font-size:.74rem;
+}
+@media(max-width:767px){
+  /* 成就卡雙欄，降低圖鑑縱向長度 */
+  .cx-ach .grid{grid-template-columns:1fr 1fr;gap:8px}
+  .cx-ach .ach{
+    flex-direction:column;align-items:flex-start;gap:7px;
+    padding:11px 11px 10px;
+  }
+  .cx-ach .ach .ai{width:30px;height:30px;flex:none}
+  .cx-ach .ach .ai svg{width:22px;height:22px}
+  .cx-ach .ach h4{font-size:.76rem;line-height:1.3;margin-bottom:3px}
+  .cx-ach .ach p{font-size:.61rem;line-height:1.45}
+}
 </style>
 </head>
 <body data-state="title">
@@ -4615,7 +4707,7 @@ body.gt-on.gt-dim #skills .sk.gt-hi{opacity:1}
     <div id="tmeta">
       <span class="tg">PROJECT INTRUDER</span>
       <span class="led"></span>
-      <span class="tg">v0.4.1 · 手機緊湊版面</span>
+      <span class="tg">v0.4.2 · 基因樹與圖鑑整理</span>
     </div>
     <svg id="emb" viewBox="0 0 120 120" fill="none">
       <g class="sp" stroke="#ff7ad9" stroke-width="2.4">
@@ -4736,6 +4828,7 @@ body.gt-on.gt-dim #skills .sk.gt-hi{opacity:1}
         <button class="btn gh sm" id="tback">← 返回</button>
       </div>
     </div>
+    <div id="brtabs" class="brtabs"></div>
     <div id="branches"></div>
   </div>
 </div>
@@ -7134,6 +7227,8 @@ const G = {
   mode:'standard',
   singleOrgan:0,
   treeSel:null,
+  treeBr:null,
+  codexF:{},
   offer:null,
   refreshed:false,
   organCb:null,
@@ -9057,7 +9152,24 @@ function renderTree(){
   titleStats();
   const box=$('branches');
   box.innerHTML='';
+  if(!G.treeBr||!TREE.some(x=>x.id===G.treeBr))G.treeBr=TREE[0].id;
+  const tb=$('brtabs');
+  if(tb){
+    tb.innerHTML=TREE.map(br=>{
+      const lk=br.locked&&!br.unlock();
+      return `<button class="brtab${G.treeBr===br.id?' on':''}${lk?' lk':''}" data-b="${br.id}">`+
+        `${IC[br.i]||''}<span>${br.n}</span>${lk?IC.lock:''}</button>`;
+    }).join('');
+    tb.querySelectorAll('.brtab').forEach(c=>{
+      c.onclick=()=>{
+        G.treeBr=c.dataset.b;
+        AU.sfx('click');
+        renderTree();
+      };
+    });
+  }
   TREE.forEach(br=>{
+    if(br.id!==G.treeBr)return;
     const lk=br.locked&&!br.unlock();
     const tot=br.nodes.reduce((s,n)=>s+(SV.d.tree[n.id]||0),0);
     const mx=br.nodes.reduce((s,n)=>s+n.max,0);
@@ -9201,6 +9313,12 @@ function masters(){
 function renderCodex(){
   const b=$('cbody');
   const t=G.tab;
+  b.className='cx-'+t;
+  if(!G.codexF)G.codexF={};
+  const cf=G.codexF[t]||'all';
+  const chipBar=defs=>`<div class="cfilters">${defs.map(d=>
+    `<button class="cf${cf===d[0]?' on':''}" data-f="${d[0]}">${d[1]}</button>`
+  ).join('')}</div>`;
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
   if(t==='manual'){
     b.innerHTML=`<div class="grid">
@@ -9244,6 +9362,10 @@ function renderCodex(){
       <p><b>基因升級樹</b>為局外永久成長，關鍵節點把新突變加入池中；神經分支需感染與隱匿各 3 級。</p>
       <p><b>無盡模式：</b>通關後可繼續，器官循環且敵人每輪 +20%，並附加隨機詞綴。</p>
             <p style="color:var(--faint)">題材聲明：本作純屬娛樂與幻想，不提供任何醫療建議，所有生物行為皆為遊戲性誇張化設計。</p></div>
+      <div class="hc2 pn"><h3>${IC.star}v0.4.2 更新重點</h3>
+      <p><b>基因樹：</b>手機版改為頂部橫向分支切換列，一次只顯示一個分支；核心、感染、複製、隱匿等分支切換後即可一屏瀏覽，不再上下滑動數千像素。</p>
+      <p><b>圖鑑：</b>分頁列改為單列橫向滑動；突變目錄新增普通／稀有／傳說篩選，成就新增已解鎖／未解鎖篩選與雙欄卡片。</p>
+      <p><b>相容性：</b>僅介面呈現與本機介面狀態，不影響基因升級、成就判斷、存檔欄位與玩法數值；寬螢幕維持原本多欄全貌。</p></div>
       <div class="hc2 pn"><h3>${IC.star}v0.4.1 更新重點</h3>
       <p><b>手機免滑動：</b>模式與毒株頁的未選卡片收合成緊湊單列，選中後才展開說明、數值條與獎勵；一般手機直向可在一屏內完成選擇。</p>
       <p><b>結算與設定：</b>結算頁數據格、評比條與基因片段改為多欄緊湊排列，主要行動按鈕集中於底部；設定面板縮減間距，矮屏自動收合次要說明，並隱藏桌面鍵盤提示。</p>
@@ -9300,8 +9422,15 @@ function renderCodex(){
     }</div>`;
   }
   else if(t==='mut'){
-    b.innerHTML=`<div class="grid">${
-      MUTS.map(m=>{
+    const mutDefs=[
+      ['all',`全部 ${MUTS.length}`],
+      ['c',`普通 ${MUTS.filter(m=>m.r==='c').length}`],
+      ['r',`稀有 ${MUTS.filter(m=>m.r==='r').length}`],
+      ['l',`傳說 ${MUTS.filter(m=>m.r==='l').length}`]
+    ];
+    const mutList=MUTS.filter(m=>cf==='all'||m.r===cf);
+    b.innerHTML=chipBar(mutDefs)+`<div class="grid">${
+      mutList.length?mutList.map(m=>{
         const seen=SV.d.st.seen.includes(m.id);
         const col=m.r==='l'?'#ff7ad9':m.r==='r'?'#7db4ff':'#3fe3ff';
         const rar={c:'COMMON',r:'RARE',l:'LEGENDARY'}[m.r];
@@ -9311,7 +9440,7 @@ function renderCodex(){
           `<div class="rr2">${rar}${m.g?' · 需基因池解鎖':''}</div>`+
           `<p>${m.e}${m.c?`<br><span class="cost">代價：${m.c}</span>`:''}</p>`+
           `<div class="seen">${seen?'✓ 已於局中取得':'尚未取得'}</div></div></div>`;
-      }).join('')
+      }).join(''):'<p class="cempty">此稀有度尚無突變。</p>'
     }</div>`;
   }
   else if(t==='lore'){
@@ -9325,14 +9454,24 @@ function renderCodex(){
     }</div>`;
   }
   else if(t==='ach'){
-    b.innerHTML=`<div class="grid">${
-      ACHS.map(a=>{
+    const gotN=ACHS.filter(a=>SV.d.ach.includes(a.id)).length;
+    const achDefs=[
+      ['all',`全部 ${ACHS.length}`],
+      ['got',`已解鎖 ${gotN}`],
+      ['lock',`未解鎖 ${ACHS.length-gotN}`]
+    ];
+    const achList=ACHS.filter(a=>{
+      const got=SV.d.ach.includes(a.id);
+      return cf==='all'||(cf==='got'?got:!got);
+    });
+    b.innerHTML=chipBar(achDefs)+`<div class="grid">${
+      achList.length?achList.map(a=>{
         const got=SV.d.ach.includes(a.id);
         return `<div class="ach${got?' got':''}">`+
           `<span class="ai">${IC.trophy}</span>`+
           `<div><h4>${a.n}</h4>`+
           `<p>${a.d}${got?' · 已解鎖 +10':' · +10 片段'}</p></div></div>`;
-      }).join('')
+      }).join(''):'<p class="cempty">此分類尚無成就。</p>'
     }</div>`;
   }
   else if(t==='stats'){
@@ -9399,6 +9538,13 @@ function renderCodex(){
     <p style="font-size:.7rem;color:var(--faint);margin-top:12px;text-align:center">
     病原體檔案為世界觀與擴充規劃內容；目前可玩內容為單一病毒主線與八種挑戰模式。</p>`;
   }
+  b.querySelectorAll('.cf').forEach(c=>{
+    c.onclick=()=>{
+      G.codexF[t]=c.dataset.f;
+      AU.sfx('click');
+      renderCodex();
+    };
+  });
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -13495,7 +13641,7 @@ function wire(){
       const mu=MUTS.concat(GEN).find(x=>x.id===id);
       return mu?mu.n:id;
     }).join('、');
-    const txt='入侵者 INTRUDER v0.4.1\n'+
+    const txt='入侵者 INTRUDER v0.4.2\n'+
       '模式：'+fName(MODES,r.mode,r.mode)+' · 毒株：'+fName(STR,r.strain,r.strain)+'\n'+
       '種子：#'+r.seed+'\n'+
       '評級：'+$('rg').textContent+' · 時間：'+fT(r.time)+' · 擊殺：'+r.kills+'\n'+
