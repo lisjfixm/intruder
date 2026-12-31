@@ -4000,6 +4000,190 @@ input[type=range]::-moz-range-thumb{
 @media(prefers-reduced-motion:reduce){
   .strain.reveal{animation:none}
 }
+
+/* ════════ 第九輪：循序式情境教學 ════════ */
+#tut{display:none!important}
+#coach{
+  left:50%;
+  right:auto;
+  bottom:calc(214px + env(safe-area-inset-bottom));
+  width:min(86vw,360px);
+  grid-template-columns:1fr 28px;
+  gap:6px 9px;
+  padding:10px 12px 8px;
+  border-color:rgba(112,219,196,.34);
+  background:
+    linear-gradient(135deg,rgba(13,29,34,.95),rgba(8,18,27,.96));
+  box-shadow:0 14px 38px rgba(0,0,0,.42),inset 0 1px 0 rgba(220,255,248,.06);
+}
+#coach .coach-kicker{
+  grid-column:1;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:#8fe7d4;
+  font-size:.62rem;
+  font-weight:800;
+  letter-spacing:.14em;
+}
+#coach .coach-kicker::before{
+  content:"";
+  width:7px;height:7px;border-radius:50%;
+  background:#67f0c8;
+  box-shadow:0 0 10px rgba(103,240,200,.8);
+}
+#coach .coach-count{
+  margin-left:auto;
+  display:inline-flex;
+  align-items:center;
+  color:var(--faint);
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.06em;
+}
+#coach .coach-count svg{display:block}
+#coach-tx{
+  grid-column:1/-1;
+  font-size:.78rem;
+  line-height:1.58;
+}
+#coach-tx{font-size:.74rem;line-height:1.45}
+#coach-tx b{color:#a8f5df}
+.coach-hint{
+  display:block;
+  margin-top:2px;
+  color:#9fb8bc;
+  font-size:.67rem;
+  font-weight:500;
+}
+.coach-bar{
+  grid-column:1/-1;
+  height:4px;
+  overflow:hidden;
+  border-radius:999px;
+  background:rgba(255,255,255,.08);
+}
+.coach-bar i{
+  display:block;
+  width:0;
+  height:100%;
+  border-radius:inherit;
+  background:linear-gradient(90deg,#43d9b8,#8ff0d2);
+  transition:width .16s linear;
+}
+.coach-keys{
+  grid-column:1/-1;
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.coach-key{
+  display:inline-flex;
+  align-items:center;
+  min-height:24px;
+  padding:3px 8px;
+  border:1px solid rgba(160,220,214,.2);
+  border-radius:999px;
+  background:rgba(255,255,255,.055);
+  color:#c8e7e1;
+  font-size:.62rem;
+  font-weight:700;
+}
+.coach-actions{
+  grid-column:1/-1;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:10px;
+  margin-top:-1px;
+}
+.coach-actions button{
+  min-height:26px;
+  padding:2px 6px;
+  border:0;
+  background:none;
+  color:var(--faint);
+  font-size:.64rem;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+#coach-step-skip{color:#9fb4b8!important}
+#coach-x{
+  grid-column:2;grid-row:1;
+  width:28px;height:28px;
+}
+#coach.ok{border-color:rgba(103,240,200,.58)}
+#coach.ok .coach-kicker{color:#b9ffe9}
+body.touch #coach{bottom:calc(208px + env(safe-area-inset-bottom))}
+@media(max-width:380px){
+  body.touch #coach{bottom:calc(194px + env(safe-area-inset-bottom));width:min(92vw,360px)}
+}
+@media(min-width:901px){
+  #coach,body.touch #coach{
+    left:50%;
+    bottom:104px;
+    width:390px;
+  }
+}
+body.gt-on #joy,
+body.gt-on #tinf,
+body.gt-on #trep,
+body.gt-on #tlurk,
+body.gt-on #tdash,
+body.gt-on #tmut,
+body.gt-on [data-k="infect"],
+body.gt-on [data-k="rep"],
+body.gt-on [data-k="lurk"],
+body.gt-on [data-k="dash"],
+body.gt-on [data-k="mut"]{
+  position:relative;
+  z-index:5;
+}
+body.gt-on[data-gt="move"] #joy,
+body.gt-on[data-gt="infect"] #tinf,
+body.gt-on[data-gt="rep"] #trep,
+body.gt-on[data-gt="lurk"] #tlurk,
+body.gt-on[data-gt="dash"] #tdash,
+body.gt-on[data-gt="mut"] #tmut,
+body.gt-on[data-gt="infect"] [data-k="infect"],
+body.gt-on[data-gt="rep"] [data-k="rep"],
+body.gt-on[data-gt="lurk"] [data-k="lurk"],
+body.gt-on[data-gt="dash"] [data-k="dash"],
+body.gt-on[data-gt="mut"] [data-k="mut"]{
+  animation:gtPulse 1.35s ease-in-out infinite;
+  filter:brightness(1.16) saturate(1.08);
+}
+@keyframes gtPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(103,240,200,0),0 10px 24px rgba(0,0,0,.28)}
+  50%{box-shadow:0 0 0 5px rgba(103,240,200,.13),0 0 24px rgba(103,240,200,.28),0 10px 24px rgba(0,0,0,.28)}
+}
+body.gt-on.gt-dim #tb2 .tb:not(.gt-hi),
+body.gt-on.gt-dim #skills .sk:not(.gt-hi){
+  opacity:.42;
+  filter:saturate(.55);
+}
+body.gt-on.gt-dim #tb2 .tb.gt-hi,
+body.gt-on.gt-dim #skills .sk.gt-hi{opacity:1}
+#mcards.gt-cards .mcard:first-child{
+  animation:gtCardPulse 1.45s ease-in-out infinite;
+}
+@keyframes gtCardPulse{
+  0%,100%{border-color:rgba(160,220,214,.22)}
+  50%{border-color:rgba(103,240,200,.62);box-shadow:0 0 0 1px rgba(103,240,200,.16),0 16px 34px rgba(0,0,0,.32)}
+}
+.tut-replay-btn{
+  min-height:34px;
+  padding:5px 12px;
+  border:1px solid rgba(143,231,212,.24);
+  border-radius:999px;
+  background:rgba(103,240,200,.08);
+  color:#b9ffe9;
+  font-size:.68rem;
+  font-weight:800;
+  white-space:nowrap;
+}
+@media(prefers-reduced-motion:reduce){
+  body.gt-on [id],#mcards.gt-cards .mcard:first-child{animation:none!important}
+}
 </style>
 </head>
 <body data-state="title">
@@ -4385,6 +4569,10 @@ input[type=range]::-moz-range-thumb{
     <div class="set"><span class="sl">螢幕震動</span><div class="sw" id="ss" tabindex="0" role="switch"></div></div>
     <div class="set"><span class="sl">新手提示</span><div class="sw" id="sh" tabindex="0" role="switch"></div></div>
     <div class="set">
+      <span class="sl">循序教學<small>重新播放第一個房間的操作目標</small></span>
+      <button class="tut-replay-btn" id="tut-replay" type="button">重玩教學</button>
+    </div>
+    <div class="set">
       <span class="sl">色盲輔助<small>感染源改以藍色顯示</small></span>
       <div class="sw" id="sc" tabindex="0" role="switch"></div>
     </div>
@@ -4486,11 +4674,17 @@ input[type=range]::-moz-range-thumb{
 
 <div id="coach" class="pn" role="status" aria-live="polite">
   <div id="coach-ic"></div>
+  <div class="coach-kicker"><span id="coach-kicker-text">循序教學</span><span class="coach-count" id="coach-count"></span></div>
   <div id="coach-tx"></div>
+  <div class="coach-bar" id="coach-bar"><i id="coach-fill"></i></div>
+  <div class="coach-keys" id="coach-keys"></div>
+  <div class="coach-actions">
+    <button id="coach-step-skip" type="button">跳過此步</button>
+    <button id="coach-skip" type="button">略過教學</button>
+  </div>
   <button id="coach-x" class="coach-btn" aria-label="關閉提示">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg>
   </button>
-  <button id="coach-skip" class="coach-btn">略過教學</button>
 </div>
 
 <div id="touch">
@@ -4620,6 +4814,9 @@ const SV = {
       },
       ach:[],
       seenTips:[],
+      tutVer:9,
+      tutDone:false,
+      tutSkipped:false,
       firstReset:false,
       daily:null,
       dailyTop:[]
@@ -4627,8 +4824,10 @@ const SV = {
   },
   load(){
     try{
+      const TUT_VER=9;
       const raw=localStorage.getItem('intruder_v4');
-      this.d = raw ? Object.assign(this.def(),JSON.parse(raw)) : this.def();
+      const parsed=raw?JSON.parse(raw):null;
+      this.d = parsed ? Object.assign(this.def(),parsed) : this.def();
       this.d.tree=Object.assign({core_virus:1},this.d.tree);
       this.d.set=Object.assign(this.def().set,this.d.set);
       this.d.st=Object.assign(this.def().st,this.d.st);
@@ -4637,6 +4836,16 @@ const SV = {
       sv.font=cl(+sv.font||16,14,22);
       if(!['easy','normal','hard'].includes(sv.diff)) sv.diff='normal';
       for(const bk of ['muted','shake','hints','cb','hc','dd','fx']) sv[bk]=!!sv[bk];
+      for(const bk of ['tutDone','tutSkipped']) this.d[bk]=!!this.d[bk];
+      if(!Number.isFinite(+this.d.tutVer)) this.d.tutVer=0;
+      if(parsed && parsed.tutVer===undefined){
+        // 第九輪前的既有存檔：保留舊提示紀錄，但不強制播放循序教學。
+        this.d.tutVer=TUT_VER;
+        this.d.tutDone=true;
+        this.d.tutSkipped=true;
+      }else if(this.d.tutVer<TUT_VER){
+        this.d.tutVer=TUT_VER;
+      }
       if(!Array.isArray(this.d.seenTips)){
         // 舊玩家更新後不再重看新手提示
         this.d.seenTips=(this.d.st&&this.d.st.runs>0)?['m1','m2','m3','m4','m5']:[];
@@ -6690,6 +6899,7 @@ function setS(s){
     $('td').classList.remove('open');
     G.treeSel=null;
   }
+  if(typeof Guided!=='undefined') Guided.onState(s);
 }
 function esc(){
   if(G.s==='game') openPause('game');
@@ -7060,6 +7270,7 @@ function startRun(sid,mode){
   }
   for(let i=0;i<r.m.offStart;i++) spawnOff(r,1);
   SV.d.st.runs++;
+  if(typeof Guided!=='undefined') Guided.onRunStart(mode);
   SV.save();
   AU.ambient(r.oi,false);
   const first=mode==='rush'?'boss':'normal';
@@ -7451,6 +7662,7 @@ function hurt(v,env){
     microHitStop(.026);
     ring(p.x,p.y,'#ff4545',p.r*2.1);
     p.ifr=Math.max(p.ifr,.25);
+    Guided.event('hurt');
   }
   ftext(p.x,p.y-26,'-'+Math.round(d),'#ff4545');
   if(p.int<=0){
@@ -7652,6 +7864,7 @@ function finishRep(){
   dissolve(p.x,p.y,'#ff7ad9',42);
   haptic(10);
   r.tut.rep=1;
+  Guided.event('rep');
 }
 function tryDash(){
   const r=G.r;
@@ -7677,6 +7890,7 @@ function tryDash(){
   ring(p.x,p.y,'#3fe3ff',44);
   burst(p.x,p.y,'#3fe3ff',10,150);
   haptic(12);
+  Guided.event('dash');
 }
 function tryMark(){
   const r=G.r;
@@ -7856,6 +8070,7 @@ function pickMut(i){
   );
   if(r.muts.length>=10) grant('collect');
   r.tut.mut=1;
+  Guided.event('mut');
   SV.save();
   afterMutFlow(G.afterMut);
 }
@@ -8936,6 +9151,7 @@ function update(dt){
     p.repC=0;
     p.healC=0;
     r.tut.lurk=1;
+    Guided.event('lurk');
   }
     if(!wl&&p.lurk&&f.lurkStrike) r.lurkStrike=2;
   if(!wl&&p.lurk&&f.lurkBurst) r.lurkBurstT=3;
@@ -9595,7 +9811,7 @@ function update(dt){
       }
     });
   }
-  tutorial();
+  Guided.update(dt);
   G.cam.x=lp(G.cam.x,p.x+p.vx*.16,1-Math.pow(.002,dt));
   G.cam.y=lp(G.cam.y,p.y+p.vy*.16,1-Math.pow(.002,dt));
   G.cam.z=lp(G.cam.z,G.cam.tz,1-Math.pow(.01,dt));
@@ -9731,6 +9947,7 @@ function doneCell(c){
   c.infAt=G.t;
   r.infDone++;
   r.tut.inf=1;
+  Guided.event('infect');
   const ct=CT[c.type];
   addNut(2*ct.nps);
   addNrg(2);
@@ -10171,7 +10388,379 @@ function bossAI(dt){
   }
 }
 const Coach={q:[],cur:null,t:null};
+const TUT_MHINT_DEFAULT='按 1 / 2 / 3 選擇 · 每次消耗 3 突變點';
+const TUT_STEPS={
+  move:{
+    kicker:'移動',
+    goal:'移動一段距離',
+    touch:'拖曳左側搖桿靠近細胞。',
+    desktop:'以 WASD／方向鍵移動。',
+    sel:'#joy'
+  },
+  infect:{
+    kicker:'感染',
+    goal:'感染 1 個細胞（0/1）',
+    touch:'靠近細胞後按住感染鈕。',
+    desktop:'靠近後按住 E／左鍵。',
+    sel:'#tinf,[data-k="infect"]'
+  },
+  rep:{
+    kicker:'複製',
+    goal:'複製 1 個子代（0/1）',
+    touch:'養分足夠時按複製鈕。',
+    desktop:'按 Q 複製子代。',
+    sel:'#trep,[data-k="rep"]'
+  },
+  lurk:{
+    kicker:'潛伏',
+    goal:'潛伏降低暴露（0/1）',
+    touch:'暴露偏高時按住潛伏鈕。',
+    desktop:'按住 Shift 潛伏。',
+    sel:'#tlurk,[data-k="lurk"]'
+  },
+  dash:{
+    kicker:'衝刺',
+    goal:'緊急衝刺一次（0/1）',
+    touch:'危險時按衝刺鈕脫離。',
+    desktop:'按 Space 衝刺。',
+    sel:'#tdash,[data-k="dash"]'
+  },
+  exit:{
+    kicker:'出口',
+    goal:'前往發光出口',
+    touch:'跟隨畫面中的出口箭頭。',
+    desktop:'跟隨畫面中的出口箭頭。',
+    sel:''
+  },
+  mut:{
+    kicker:'突變',
+    goal:'選擇 1 張突變卡（0/1）',
+    touch:'按突變鈕打開三選一。',
+    desktop:'按 Tab 打開三選一。',
+    sel:'#tmut,#hbl .rr:nth-child(2)'
+  }
+};
+const Guided={
+  active:false,
+  armed:false,
+  run:null,
+  step:null,
+  done:new Set(),
+  skipped:new Set(),
+  dist:0,
+  lastX:null,
+  lastY:null,
+  dashArmed:0,
+  okT:0,
+  lastFill:-1,
+  lastText:'',
+  start(force=false){
+    const r=G.r;
+    if(!r||!r.p||!r.room||r.room.type!=='normal'||r.ri!==0||r.oi!==0||r.cycle) return false;
+    if(r.mode==='rush'||r.mode==='nomut'){
+      // nomut 仍可教移動/感染，但不等待突變；rush 沒有第一個一般房。
+      if(r.mode==='rush') return false;
+    }
+    if(!force&&(!SV.d.set.hints||SV.d.tutDone)) return false;
+    this.active=true;
+    this.armed=false;
+    this.run=r;
+    this.step=null;
+    this.done=new Set();
+    this.skipped=new Set();
+    this.dist=0;
+    this.lastX=r.p.x;
+    this.lastY=r.p.y;
+    this.dashArmed=0;
+    this.okT=0;
+    this.lastFill=-1;
+    document.body.classList.add('gt-on','gt-dim');
+    this.choose(true);
+    return true;
+  },
+  armRun(){
+    this.armed=true;
+  },
+  clearHi(){
+    document.querySelectorAll('.gt-hi').forEach(e=>e.classList.remove('gt-hi'));
+    const cards=$('mcards');
+    if(cards) cards.classList.remove('gt-cards');
+    delete document.body.dataset.gt;
+  },
+  hide(){
+    clearTimeout(Coach.t);
+    const el=$('coach');
+    if(el) el.classList.remove('show','ok');
+    this.clearHi();
+  },
+  cleanup(){
+    this.hide();
+    document.body.classList.remove('gt-on','gt-dim');
+    this.step=null;
+    this.lastFill=-1;
+    const hint=$('mhint');
+    if(hint&&hint.dataset.gtTut) hint.textContent=TUT_MHINT_DEFAULT;
+  },
+  finish(save=true){
+    if(!this.active) return;
+    this.active=false;
+    this.armed=false;
+    this.cleanup();
+    if(save){
+      SV.d.tutDone=true;
+      SV.d.tutSkipped=false;
+      SV.d.tutVer=9;
+      SV.save();
+    }
+  },
+  skipAll(){
+    this.active=false;
+    this.armed=false;
+    this.cleanup();
+    SV.d.tutDone=true;
+    SV.d.tutSkipped=true;
+    SV.d.tutVer=9;
+    SV.d.set.hints=false;
+    SV.save();
+    syncSet();
+    toast('已略過循序教學；可於暫停設定中重玩','',2600);
+  },
+  skipStep(){
+    if(!this.active||!this.step) return;
+    const id=this.step;
+    this.done.add(id);
+    this.skipped.add(id);
+    AU.sfx&&AU.sfx('click');
+    this.setStep(null);
+    this.okT=0;
+    this.choose(true);
+  },
+  event(name){
+    if(!this.active) return;
+    if(name==='infect') this.complete('infect');
+    if(name==='rep') this.complete('rep');
+    if(name==='lurk') this.complete('lurk');
+    if(name==='dash') this.complete('dash');
+    if(name==='exit') this.complete('exit');
+    if(name==='mut'){
+      this.done.add('mut');
+      this.skipped.delete('mut');
+      const hint=$('mhint');
+      if(hint&&hint.dataset.gtTut){
+        hint.textContent='教學完成：已選擇突變卡';
+        delete hint.dataset.gtTut;
+      }
+      const cards=$('mcards');
+      if(cards) cards.classList.remove('gt-cards');
+      if(this.step==='mut'){
+        this.setStep(null);
+        this.okT=0;
+      }
+    }
+    if(name==='hurt'&&!this.done.has('dash')) this.dashArmed=6;
+  },
+  complete(id){
+    if(!this.active||this.done.has(id)) return;
+    this.done.add(id);
+    if(this.step===id){
+      this.okT=.58;
+      this.renderDone(id);
+    }
+  },
+  renderText(id){
+    const def=TUT_STEPS[id];
+    if(!def) return;
+    const r=G.r;
+    let goal=def.goal;
+    if(id==='infect') goal=`感染 1 個細胞（${Math.min(1,r&&r.infDone||0)}/1）`;
+    const hint=document.body.classList.contains('touch')?def.touch:def.desktop;
+    $('coach-tx').innerHTML=`<b>目標：${goal}</b><span class="coach-hint">${hint}</span>`;
+  },
+  currentProgress(id,r){
+    if(id==='move') return cl(this.dist/95,0,1);
+    if(id==='infect'){
+      if((r.infDone||0)>=1) return 1;
+      let p=0;
+      if(r.p&&r.p.tgt&&r.p.tgt.prog!=null) p=r.p.tgt.prog;
+      for(const c of r.cells||[]) if(c.prog>p) p=c.prog;
+      return cl(p,0,1);
+    }
+    return -1;
+  },
+  choose(force=false){
+    if(!this.active) return null;
+    const r=G.r;
+    if(!r||G.s!=='game') return null;
+    if(this.okT>0) return this.step;
+    let id=null;
+    if(!this.done.has('move')&&!this.skipped.has('move')) id='move';
+    else if(!this.done.has('infect')&&!this.skipped.has('infect')) id='infect';
+    else if(r.room&&r.room.exit&&r.room.exit.open) id='exit';
+    else if(!this.done.has('mut')&&!this.skipped.has('mut')&&r.mode!=='nomut'&&r.mut>=3) id='mut';
+    else if(!this.done.has('lurk')&&!this.skipped.has('lurk')&&r.exp>=32) id='lurk';
+    else if(!this.done.has('dash')&&!this.skipped.has('dash')&&this.dashArmed>0&&r.nut>=3*r.m.cost) id='dash';
+    else if(!this.done.has('rep')&&!this.skipped.has('rep')&&(r.infDone||0)>=1&&r.nut>=5*r.m.cost&&(r.offs||[]).length<r.m.offCap) id='rep';
+    if(id!==this.step||force) this.setStep(id);
+    return id;
+  },
+  setStep(id){
+    this.step=id;
+    this.clearHi();
+    const el=$('coach');
+    if(!el) return;
+    if(!id){
+      el.classList.remove('show','ok');
+      return;
+    }
+    const def=TUT_STEPS[id];
+    document.body.dataset.gt=id;
+    if(def.sel) document.querySelectorAll(def.sel).forEach(x=>x.classList.add('gt-hi'));
+    $('coach-kicker-text').textContent='循序教學';
+    $('coach-count').textContent=def.kicker;
+    this.renderText(id);
+    $('coach-keys').innerHTML='';
+    const bar=$('coach-bar');
+    bar.style.display=(id==='move'||id==='infect')?'block':'none';
+    $('coach-fill').style.width='0%';
+    this.lastFill=0;
+    el.classList.remove('ok');
+    el.classList.add('show');
+  },
+  renderDone(id){
+    const el=$('coach');
+    if(!el||!this.step) return;
+    el.classList.add('ok');
+    $('coach-kicker-text').textContent='目標完成';
+    $('coach-count').innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+    $('coach-tx').innerHTML='<b>完成：</b>'+(TUT_STEPS[id]?TUT_STEPS[id].goal:'目前操作');
+    $('coach-keys').innerHTML='';
+    $('coach-bar').style.display='none';
+    document.body.dataset.gt='';
+    this.clearHi();
+  },
+  update(dt){
+    if(!this.active) return;
+    const r=G.r;
+    if(!r||r!==this.run) return;
+    if(G.s!=='game'){
+      if(G.s==='mut') this.onMutOpen();
+      return;
+    }
+    if(this.dashArmed>0) this.dashArmed-=dt;
+    if(this.okT>0){
+      this.okT-=dt;
+      if(this.okT<=0){
+        const old=this.step;
+        if(old) this.done.add(old);
+        this.setStep(null);
+        this.choose(true);
+      }
+      return;
+    }
+    if(this.step==='move'&&r.p){
+      if(this.lastX!=null){
+        this.dist+=Math.hypot(r.p.x-this.lastX,r.p.y-this.lastY);
+      }
+      this.lastX=r.p.x;this.lastY=r.p.y;
+      if(this.dist>=95){
+        this.complete('move');
+        return;
+      }
+    }
+    if(this.step==='infect'&&(r.infDone||0)>=1){
+      this.complete('infect');
+      return;
+    }
+    if(this.step==='lurk'&&r.p&&r.p.lurk){
+      this.complete('lurk');
+      return;
+    }
+    this.choose();
+    if(this.step){
+      const p=this.currentProgress(this.step,r);
+      if(p>=0){
+        const pct=Math.round(p*100);
+        if(pct!==this.lastFill){
+          this.lastFill=pct;
+          $('coach-fill').style.width=pct+'%';
+        }
+        if(this.step==='infect'){
+          const n=Math.min(1,r.infDone||0);
+          const text=`${n}|${$('coach-fill').style.width}`;
+          if(text!==this.lastText){this.lastText=text;this.renderText('infect');}
+        }
+      }
+    }
+  },
+  onState(s){
+    if(s==='game'&&this.armed&&!this.active) this.start(false);
+    if(!this.active) return;
+    if(s==='mut'){
+      this.onMutOpen();
+      return;
+    }
+    if(s==='route'){
+      this.complete('exit');
+      this.finish(true);
+      return;
+    }
+    if(s==='organ'||s==='event'||s==='pause'||s==='build'||s==='results'||s==='title'){
+      this.hide();
+      return;
+    }
+    if(s==='game'){
+      const cards=$('mcards');
+      if(cards) cards.classList.remove('gt-cards');
+      if(this.armed&&!this.active) this.start(false);
+      if(!this.active) return;
+      if(this.step==='mut') this.setStep('mut');
+      else this.choose(true);
+    }
+  },
+  onMutOpen(){
+    if(!this.active||this.done.has('mut')||SV.d.tutDone) return;
+    const r=G.r;
+    if(!r||r.mode==='nomut') return;
+    this.setStep(null);
+    const hint=$('mhint');
+    if(hint){
+      hint.dataset.gtTut='1';
+      hint.innerHTML='<b style="color:#9ff3dd">教學目標：選擇 1 張突變卡（1/1）</b>';
+    }
+    const cards=$('mcards');
+    if(cards) cards.classList.add('gt-cards');
+    document.body.dataset.gt='mut';
+  },
+  onRunStart(mode){
+    if(mode==='rush'){this.armed=false;return;}
+    if(SV.d.set.hints&&!SV.d.tutDone){
+      this.armed=true;
+      SV.d.tutVer=9;
+    }
+  },
+  onFirstRoom(){
+    if(this.armed&&!this.active) this.start(false);
+  },
+  replay(){
+    SV.d.set.hints=true;
+    SV.d.tutDone=false;
+    SV.d.tutSkipped=false;
+    SV.d.tutVer=9;
+    SV.save();
+    syncSet();
+    const firstRoom=G.r&&G.r.oi===0&&G.r.ri===0&&G.r.room&&G.r.room.type==='normal';
+    if(firstRoom){
+      this.armed=true;
+      if(G.s==='game') this.start(true);
+      else if(typeof closePause==='function') closePause();
+    }else{
+      if(G.s==='pause'&&typeof closePause==='function') closePause();
+      toast('已開啟循序教學；下一趟新入侵的第一個房間開始','good',2800);
+    }
+  }
+};
 function coachTip(id,html,d=5200){
+  if(Guided.active) return;
   if(!SV.d.set.hints) return;
   if(SV.d.seenTips.includes(id)||Coach.cur===id||Coach.q.some(x=>x.id===id)) return;
   Coach.q.push({id,html,d});
@@ -10184,7 +10773,7 @@ function coachNext(){
   const item=Coach.q.shift();
   if(!item){
     Coach.cur=null;
-    el.classList.remove('show');
+    if(!Guided.active) el.classList.remove('show');
     return;
   }
   Coach.cur=item.id;
@@ -10199,11 +10788,12 @@ function coachNext(){
 function coachClose(){
   clearTimeout(Coach.t);
   const el=$('coach');
-  if(el) el.classList.remove('show');
+  if(el&&!Guided.active) el.classList.remove('show');
   Coach.cur=null;
-  setTimeout(()=>{ if(!Coach.cur) coachNext(); },260);
+  setTimeout(()=>{ if(!Coach.cur&&!Guided.active) coachNext(); },260);
 }
 function coachSkipAll(){
+  if(Guided.active){Guided.skipAll();return;}
   SV.d.set.hints=false;
   SV.save();
   Coach.q=[];
@@ -10212,42 +10802,7 @@ function coachSkipAll(){
   if(el) el.classList.remove('show');
   Coach.cur=null;
 }
-function tutorial(){
-  const r=G.r;
-  if(!SV.d.set.hints||r.oi>0||r.cycle||G.s!=='game') return;
-  const touch=document.body.classList.contains('touch');
-  const t=r.tut;
-  if(!t.m1&&r.time>1){
-    t.m1=1;
-    coachTip('m1',touch
-      ? '<b>移動</b>：拖曳左側搖桿移動'
-      : '<b>移動</b>：WASD / 方向鍵');
-  }
-  if(!t.m2&&r.time>4){
-    t.m2=1;
-    coachTip('m2',touch
-      ? '靠近細胞，按住右下<b>感染</b>鈕取得養分'
-      : '靠近細胞，按住 <b>E / 左鍵</b> 感染 — 取得養分',5800);
-  }
-  if(!t.m3&&r.nut>=5&&t.exposed){
-    t.m3=1;
-    coachTip('m3',touch
-      ? '養分足夠時按<b>複製</b>產生子代（暴露 +5）'
-      : '按 <b>Q</b> 複製子代 — 自動感染並產出養分（暴露 +5）',5600);
-  }
-  if(!t.m4&&r.exp>=30){
-    t.m4=1;
-    coachTip('m4',touch
-      ? '暴露偏高時按<b>潛伏</b>降溫，並回復完整度'
-      : '暴露上升！按住 <b>Shift</b> 潛伏：暴露 -8/秒、回復完整度、視野減半',6200);
-  }
-  if(!t.m5&&r.mut>=3){
-    t.m5=1;
-    coachTip('m5',touch
-      ? '突變點足夠，按<b>突變</b>鈕進行三選一'
-      : '突變點足夠！按 <b>Tab</b> 進行<b>三選一突變</b>',5800);
-  }
-}
+function tutorial(){ /* 第九輪起由 Guided.update 依真實事件驅動。 */ }
 
 /* ════════════════════════════════════════════════════════════
    渲染
@@ -12543,8 +13098,10 @@ function wire(){
   });
   click('rtitle',toTitle);
   $('ov-organ').addEventListener('click',advOrgan);
-  click('coach-x',coachClose);
+  click('coach-x',()=>{ if(Guided.active) Guided.skipStep(); else coachClose(); });
   click('coach-skip',coachSkipAll);
+  click('coach-step-skip',()=>Guided.skipStep());
+  click('tut-replay',()=>Guided.replay());
   $('sv').addEventListener('input',e=>{
     SV.d.set.vol=cl(+e.target.value,0,100);
     AU.init();
@@ -12567,6 +13124,11 @@ function wire(){
     const e=$(i);
     const fn=()=>{
       SV.d.set[k]=!SV.d.set[k];
+      if(k==='hints'&&!SV.d.set[k]&&typeof Guided!=='undefined'&&Guided.active){
+        Guided.active=false;
+        Guided.cleanup();
+        SV.d.tutDone=true;
+      }
       SV.save();
       syncSet();
       AU.sfx('click');
