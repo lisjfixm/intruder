@@ -11,7 +11,7 @@
 <meta
   name="theme-color"
   content="#030d14">
-<title>入侵者 INTRUDER v0.4.2 · 微觀入侵 Roguelite</title>
+<title>入侵者 INTRUDER v0.4.3 · 微觀入侵 Roguelite</title>
 <link
   rel="preconnect"
   href="https://fonts.googleapis.com">
@@ -4523,6 +4523,59 @@ body.gt-on.gt-dim #skills .sk.gt-hi{opacity:1}
   .cx-ach .ach h4{font-size:.76rem;line-height:1.3;margin-bottom:3px}
   .cx-ach .ach p{font-size:.61rem;line-height:1.45}
 }
+
+/* ════════ 第十四輪：手機抽屜與鎖定態細節 ════════ */
+#tdmask{
+  position:fixed;inset:0;z-index:25;
+  background:rgba(2,8,14,.55);
+  opacity:0;visibility:hidden;transition:opacity .25s;
+}
+@media(max-width:767px){
+  #td.open~#tdmask{opacity:1;visibility:visible}
+
+  /* 基因節點詳情：由右側長抽屜改為貼底卡片，高度隨內容 */
+  #td{
+    top:auto;left:0;right:0;bottom:0;
+    width:100%;max-height:92dvh;
+    padding:30px 18px calc(16px + env(safe-area-inset-bottom));
+    border-left:0;border-top:1px solid var(--ln2);
+    border-radius:24px 24px 0 0;
+    box-shadow:0 -18px 50px rgba(0,0,0,.55);
+    transform:translateY(106%);
+  }
+  #td.open{transform:translateY(0)}
+  #td::before{
+    content:"";position:absolute;top:9px;left:50%;
+    transform:translateX(-50%);
+    width:44px;height:4px;border-radius:99px;
+    background:rgba(180,220,220,.28);pointer-events:none;
+  }
+  #tdc{top:12px;right:14px;min-height:34px}
+  #tdn{font-size:1.18rem;margin-top:6px}
+  #tdl{margin:10px 0 12px}
+  #tdd{line-height:1.75;margin-bottom:12px}
+  #tdb,#tdr{min-height:48px}
+  #tdnote{margin-top:8px;line-height:1.65}
+
+  /* 鎖定分支：提高遮罩對比並模糊底層，避免文字交疊誤讀 */
+  .br.lkb .veil{
+    background:rgba(3,12,18,.95);
+    -webkit-backdrop-filter:blur(3px);
+    backdrop-filter:blur(3px);
+    border-radius:inherit;
+    gap:9px;padding:22px;
+  }
+  .veil svg{
+    width:26px;height:26px;padding:9px;box-sizing:content-box;
+    border:1px solid rgba(160,210,214,.22);border-radius:50%;
+    background:rgba(255,255,255,.04);
+  }
+  .veil span{max-width:280px;line-height:1.7}
+}
+@media(max-height:600px) and (max-width:767px){
+  #td{max-height:94dvh;padding-top:26px}
+  #tdnote{display:none}
+}
 </style>
 </head>
 <body data-state="title">
@@ -4707,7 +4760,7 @@ body.gt-on.gt-dim #skills .sk.gt-hi{opacity:1}
     <div id="tmeta">
       <span class="tg">PROJECT INTRUDER</span>
       <span class="led"></span>
-      <span class="tg">v0.4.2 · 基因樹與圖鑑整理</span>
+      <span class="tg">v0.4.3 · 手機抽屜細節</span>
     </div>
     <svg id="emb" viewBox="0 0 120 120" fill="none">
       <g class="sp" stroke="#ff7ad9" stroke-width="2.4">
@@ -4843,6 +4896,7 @@ body.gt-on.gt-dim #skills .sk.gt-hi{opacity:1}
   <button class="btn gh sm" id="tdr">重置分支</button>
   <div id="tdnote">重置返還該分支 80% 已消耗片段，首次重置免費。升級立即套用於之後每一局。</div>
 </div>
+<div id="tdmask"></div>
 
 <div class="scr" id="s-codex">
   <div class="in" style="width:min(1120px,96vw)">
@@ -9362,6 +9416,10 @@ function renderCodex(){
       <p><b>基因升級樹</b>為局外永久成長，關鍵節點把新突變加入池中；神經分支需感染與隱匿各 3 級。</p>
       <p><b>無盡模式：</b>通關後可繼續，器官循環且敵人每輪 +20%，並附加隨機詞綴。</p>
             <p style="color:var(--faint)">題材聲明：本作純屬娛樂與幻想，不提供任何醫療建議，所有生物行為皆為遊戲性誇張化設計。</p></div>
+      <div class="hc2 pn"><h3>${IC.star}v0.4.3 更新重點</h3>
+      <p><b>基因節點詳情：</b>手機版由右側長抽屜改為貼底卡片，高度隨內容收合，補上頂部握把、安全區間距與點擊背景關閉，升級與重置按鈕更好按。</p>
+      <p><b>鎖定分支：</b>提高鎖定遮罩對比並加入模糊，解鎖條件與底層節點不再交疊誤讀；桌面版維持原右側抽屜與遮罩呈現。</p>
+      <p><b>相容性：</b>僅手機寬度的呈現與一個背景關閉點擊，不影響基因升級、解鎖判斷、存檔欄位與玩法數值。</p></div>
       <div class="hc2 pn"><h3>${IC.star}v0.4.2 更新重點</h3>
       <p><b>基因樹：</b>手機版改為頂部橫向分支切換列，一次只顯示一個分支；核心、感染、複製、隱匿等分支切換後即可一屏瀏覽，不再上下滑動數千像素。</p>
       <p><b>圖鑑：</b>分頁列改為單列橫向滑動；突變目錄新增普通／稀有／傳說篩選，成就新增已解鎖／未解鎖篩選與雙欄卡片。</p>
@@ -13542,6 +13600,7 @@ function wire(){
     G.treeSel=null;
     renderTree();
   });
+  click('tdmask',()=>$('tdc').click());
   click('rstall',()=>{
     if(G.arm!=='all'){
       G.arm='all';
@@ -13641,7 +13700,7 @@ function wire(){
       const mu=MUTS.concat(GEN).find(x=>x.id===id);
       return mu?mu.n:id;
     }).join('、');
-    const txt='入侵者 INTRUDER v0.4.2\n'+
+    const txt='入侵者 INTRUDER v0.4.3\n'+
       '模式：'+fName(MODES,r.mode,r.mode)+' · 毒株：'+fName(STR,r.strain,r.strain)+'\n'+
       '種子：#'+r.seed+'\n'+
       '評級：'+$('rg').textContent+' · 時間：'+fT(r.time)+' · 擊殺：'+r.kills+'\n'+
